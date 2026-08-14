@@ -1,2 +1,5 @@
 [tools]
 node = "24"
+# keep in step with packageManager in package.json
+pnpm = "10.33.2"
+tilt = "0.37.6"
