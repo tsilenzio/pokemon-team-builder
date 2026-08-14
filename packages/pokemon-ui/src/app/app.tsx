@@ -1,5 +1,3 @@
-import styled from '@emotion/styled';
-
 import NxWelcome from './nx-welcome';
 
 export function App() {
