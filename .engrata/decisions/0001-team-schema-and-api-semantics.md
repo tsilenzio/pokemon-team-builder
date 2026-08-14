@@ -53,3 +53,66 @@ Team submission is a PUT of the full array. The handler deletes the profile's `t
 ## Seed
 
 The Pokemon list is captured from PokeAPI once at development time, committed statically, and inserted by an idempotent migration. Reference data this stable travels with the schema. Whether the sprites eventually get vendored alongside it is the one piece of this I'd revisit.
+
+## Addendum (2026-08-14): design review verdicts
+
+Review session: cd55deaf-7e15-45ad-916d-17c939e6b325. The base record stays as
+written. Where a verdict supersedes a sentence above, the sentence is named here
+and not rewritten in place.
+
+**Duplicates stay.** The rationale lives in the game rather than the schema:
+players run two of the same species with different builds, the roster records
+what the player picked, and the schema's job is to not block a team the game
+allows. The build difference is not stored and does not need to be, the game
+having it is enough. Two costs accepted with it: selection and deselection in
+the UI are addressed by slot rather than by pokemon id, and list keys are
+slot-based. One catch adopted from review: the seed writes with ON CONFLICT and
+never delete-and-reinsert, so running it twice is always safe and live
+`team_member` rows never block or cascade. The MikroORM identity map sharing one
+Pokemon instance across teams is a code habit (never decorate the entity with
+per-team state), no schema change.
+
+**Reordering in place is out on purpose.** Replacing the whole team is how a
+team is reordered, and at six slots that is fine. This supersedes, in "PUT
+replaces the whole team", the sentence "Partial edits like swapping one slot can
+arrive later without breaking this contract", which oversold what the key
+permits: slot updates collide with the non-deferrable primary key and the ORM
+treats a slot change as a new identity. The nickname tension (a future
+per-member column forces PUT to grow from an array of ids to member objects, or
+the replace path wipes the column on every edit) is recorded, no action now.
+
+**Concurrency, adopted in full.** The transaction alone leaves the second
+concurrent writer with a unique violation surfacing as a 500, which is not what
+"one complete winner" promised. The replace handler takes SELECT FOR UPDATE on
+the profile row before touching `team_member`, writers serialize per profile,
+the later one wins, both receive 2xx. The e2e test asserts exactly this.
+
+**Slot belongs to the server.** Decided: slot is assigned 1 through N from array
+position, and a client can never request a specific slot. Gaps are therefore
+unreachable through the API. This supersedes, in "Slot gaps", the sentence "a
+gap only exists if a client builds one deliberately": the paragraph's tolerance
+of gaps covers direct database writes only. A PUT of an empty array clears the
+team and that is intended, the UI just does not make an empty submit easy.
+
+**Cap-in-the-key stays, one finding rejected.** The review argued the key
+entangles ordering, position uniqueness, and cardinality as three rules that
+cannot evolve independently. Rejected: they are one rule, a team is an ordered
+roster of at most six slots, the game defines it that way, and if the game's
+rule changed the schema should have to change with it. A different cap showing
+up as a one-line CHECK migration is the desired place for it to show up.
+Adopted from the same finding: the CHECK violation and the slot key conflict
+both map to the same 400 in the API error layer, scheduled for the API phase.
+
+**Sprites are vendored, position reversed.** The rule the environment already
+follows is that setup may need the network (docker pulls, pnpm install) and a
+running system may not. With the seed data committed and the database rebuilt
+from it by migration, hotlinked sprites were the one remaining runtime network
+dependency, the failure is silent (a grid of broken images) at demo time, and
+the sprite host can change between submission and review with nobody there to
+fix it. So the 150 PNGs are downloaded at seed capture time, committed, and
+served from the UI's own assets. The path is still computed from the Pokedex
+number, now against files this repo controls. This supersedes the derivation
+position in "Sprite URLs are derived". Also superseded there: the closing
+sentence "the fix is one migration then", which assumed a column that derivation
+never created. The real fallback was always the migration that introduces the
+column in the first place.
