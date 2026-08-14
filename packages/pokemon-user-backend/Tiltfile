@@ -1,6 +1,6 @@
 local_resource(
     'backend: build if changed',
-    serve_cmd='nx watch --projects pokemon-user-backend -- nx build pokemon-user-backend',
+    serve_cmd='pnpm exec nx watch --projects pokemon-user-backend -- pnpm exec nx build pokemon-user-backend',
     trigger_mode=TRIGGER_MODE_MANUAL,
     labels=['backend']
 )
