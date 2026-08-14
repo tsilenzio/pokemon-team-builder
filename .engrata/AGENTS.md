@@ -20,8 +20,11 @@ Standing rules from the owner, in force for every session here:
   back as findings with severity, and the owner makes the calls. Subagents read
   and search only, and never write code or decide anything.
 - Conventional commits for code, `docs(engrata):` for engrata bookkeeping.
-  Explicit paths and never `git add -A`. One commit per fix or logical unit,
-  and engrata commits stay next to the code commits they narrate.
+  Explicit paths and never `git add -A`. Commit in logical units as the work
+  lands, one commit per coherent piece rather than one per phase, and engrata
+  commits stay next to the code commits they narrate. Open the session
+  directory and claim the ticket at session start, before the first commit,
+  so the records are in place to sit beside the code they describe.
 
 ## Where this layer sits
 
