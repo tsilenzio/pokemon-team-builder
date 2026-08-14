@@ -323,9 +323,12 @@ No `RELATED.md` exists, and no cross-project orientation is recorded.
   ships somewhere public, exactly one file orients a reader and that is
   `<instance>/README.md`. Everything behind that door stays a record.
 - TypeScript throughout. Backend unit tests are vitest specs beside the code
-  under test, mocking the EntityManager by hand. The build strips decorator
-  metadata, so Nest constructor injection uses explicit `@Inject` tokens and
-  each `@Body` names its DTO via the ValidationPipe `expectedType` option.
+  under test, mocking the EntityManager by hand. The build emits decorator
+  metadata, checked empirically 2026-08-14 (`design:paramtypes` present in the
+  bundle, a bare `@Body` validates against a global ValidationPipe live). An
+  earlier premise here said the build strips it. Constructor injection keeps
+  its explicit `@Inject` tokens as written, they are redundant now rather than
+  load-bearing.
   Backend source imports carry `.js` extensions except in files the MikroORM
   CLI loads (the config and the entity graph), which use extensionless
   imports because the CLI's loader cannot map `.js` specifiers onto `.ts`
