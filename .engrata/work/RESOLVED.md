@@ -39,3 +39,4 @@ ever simultaneously resolved-then and open-now.
 
 | ID | Description | Location | Resolution | Resolved | Owner |
 |---|---|---|---|---|---|
+| TKT-001 | Environment pass: thirteen scaffold fixes for a clean `tilt up`, verified by `tilt ci` exit 0. Test-pass remainder split to TKT-003 | .nvmrc, Tiltfile, Dockerfile, scripts/setup.sh, k8s/local/deployment.yaml, tilt/postgres/postgres.yaml, src/migrations | fixed | 2026-08-14 | 2026-08-14_1522_ui-slice-and-test-pass |

@@ -85,5 +85,6 @@ Rules of the file:
 
 | ID | P# | Type | Description | Blocked-by | Owner |
 |---|---|---|---|---|---|
-| TKT-001 | P1 | bug | Environment pass: `tilt up` verified clean 2026-08-14, remaining scope is the test pass (Jest e2e harness conversion, spec rewrite against the real API, scaffold-coupled UI specs) (detail: 2026-08-14_1137_environment-pass) | | |
+| TKT-003 | P1 | bug | Test pass, split from TKT-001: convert the backend e2e harness off the uninstalled Jest stack, rewrite its spec against the real API, replace the Playwright scaffold spec against the real UI | | wip:d6c81573-61fe-4140-b7c0-f6df5e2d795c |
 | TKT-002 | P2 | chore | Ship an extract of the engrata records cited as `engrata/NNNN` across this layer so the citations resolve for submission readers, worked in the docs phase | | |
+| TKT-004 | P2 | chore | Docs and packaging phase: project README and submission packaging, TKT-002's extract ships alongside it | | |
