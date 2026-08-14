@@ -19,7 +19,6 @@ export default [
       '**/coverage/**',
       '**/vite.config.*',
       '**/vitest.config.*',
-      'packages/pokemon-user-backend-e2e/**',
       'packages/pokemon-ui-e2e/**',
     ],
   },
