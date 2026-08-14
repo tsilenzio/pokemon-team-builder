@@ -102,12 +102,13 @@ I verified live instead, ten rounds of two concurrent PUTs with twenty 2xx
 responses and zero interleaved finals. The decision record keeps the test's
 design for whoever builds that suite later.
 
-**A CI typecheck step.** There is no CI in this repo. A typecheck gate is the
-first thing I would add to one, but it needs config work first: under
-TypeScript 6 a direct `tsc` run trips the `baseUrl` deprecation in
-`tsconfig.base.json`, and the `test` key in the Vite configs predates Vitest
-4's types. Both are recorded and left alone rather than churned mid-phase.
-Vite and Vitest compile without typechecking, so the gap is real.
+**A CI typecheck step.** CI runs lint, tests, and builds on every push
+(`.github/workflows/ci.yml`). The typecheck gate is the deliberate omission: a
+direct `tsc` run is red on the deprecated `baseUrl` in `tsconfig.base.json`
+under TypeScript 6, and fixing that properly means moving the workspace to
+project references rather than silencing the deprecation. Vite and Vitest
+compile without typechecking, so the gap is real, and closing it is the first
+change I'd make once the config moves.
 
 **The type effectiveness extension.** A team builder invites showing type
 coverage, which Pokemon your six are collectively weak to. It needs typing
