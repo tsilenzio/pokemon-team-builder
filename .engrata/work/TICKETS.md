@@ -85,4 +85,4 @@ Rules of the file:
 
 | ID | P# | Type | Description | Blocked-by | Owner |
 |---|---|---|---|---|---|
-| TKT-001 | P1 | bug | Environment pass: verify and fix scaffold breakages blocking a clean `tilt up` on a fresh clone (migration alters nonexistent table, Node pin, Tiltfile invocations, backend e2e runner, UI e2e assertion, plus sweep for others) (detail: 2026-08-14_1137_environment-pass) | | wip:cd55deaf-7e15-45ad-916d-17c939e6b325 |
+| TKT-001 | P1 | bug | Environment pass: `tilt up` verified clean 2026-08-14, remaining scope is the test pass (Jest e2e harness conversion, spec rewrite against the real API, scaffold-coupled UI specs) (detail: 2026-08-14_1137_environment-pass) | | wip:cd55deaf-7e15-45ad-916d-17c939e6b325 |
