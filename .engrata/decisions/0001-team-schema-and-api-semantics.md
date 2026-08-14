@@ -109,6 +109,20 @@ and returning 409 rather than check-then-insert. That contract requires a
 constraint the base record's schema did not carry, so `profile.name` gained
 `unique` as its own migration during the API phase.
 
+**The e2e concurrency test is designed and not built (added 2026-08-14, test
+pass, session d6c81573-61fe-4140-b7c0-f6df5e2d795c).** This record promises the
+two-concurrent-PUTs test twice, in "PUT replaces the whole team" and in the
+concurrency verdict above. The test does not exist and is not planned. The
+scaffolded backend e2e package ran on a Jest executor whose dependencies were
+never installed, and it was deleted in the test pass rather than converted,
+since a supertest-shaped suite against a live database would duplicate what the
+unit specs and the live checks already cover at real cost in harness upkeep.
+The property itself was exercised live during the API phase: ten rounds of two
+concurrent PUTs against a running backend, twenty 2xx responses, zero
+interleaved final teams. The design stands as written here for whoever builds
+the suite later. The promise language in the two sections above is superseded
+from "the e2e suite gets a test" to "the e2e suite would get this test first."
+
 **Sprites are vendored, position reversed.** The rule the environment already
 follows is that setup may need the network (docker pulls, pnpm install) and a
 running system may not. With the seed data committed and the database rebuilt
