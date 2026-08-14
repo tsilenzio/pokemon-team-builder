@@ -18,7 +18,7 @@ breakages, refuted the `pnpm mikro-orm` half of one (pnpm walks up to the
 workspace root manifest, the real failure was the Node 20 crash), swept for
 other blockers with a read-only subagent, and rejected four of that sweep's
 claims by direct test. Findings and disposition are in `work/TKT-001.md` in
-this directory, filed before the first fix (`97ee5e9`). Thirteen accepted fixes
+this directory, filed before the first fix (`97ee5e9`). Twelve accepted fixes
 landed one commit each, `a6c7550` through `8adc1e3`, and `tilt ci` exited 0
 with the backend answering `{"message":"Hello, World!"}` through the ClusterIP
 service (outcome record: `ed28bc0`). The ticket stays open for the test pass:

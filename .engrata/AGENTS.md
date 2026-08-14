@@ -12,7 +12,7 @@
 Standing rules from the owner, in force for every session here:
 
 - This repository's full transcript and the `.engrata/` directory ship with the
-  owner's submission. Everything written here is for that audience.
+  owner's submission, so nothing written here is private.
 - Produce nothing until asked, one task then stop. Write complete files when
   writing code. Keep moving between the owner's checkpoints without stopping to
   ask permission. The owner makes the architecture decisions and reviews code
@@ -329,7 +329,7 @@ No `RELATED.md` exists, and no cross-project orientation is recorded.
   earlier premise here said the build strips it. Constructor injection keeps
   its explicit `@Inject` tokens as written, they are redundant now rather than
   load-bearing.
-  Backend source imports carry `.js` extensions except in files the MikroORM
-  CLI loads (the config and the entity graph), which use extensionless
-  imports because the CLI's loader cannot map `.js` specifiers onto `.ts`
-  files.
+  Backend relative imports are extensionless except in `main.ts` and
+  `app.module.ts`, which carry `.js`. The MikroORM CLI loads the config and
+  the entity graph and its loader cannot map `.js` specifiers onto `.ts`
+  files, so everything on that load path stays extensionless.

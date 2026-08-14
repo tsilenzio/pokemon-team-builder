@@ -85,8 +85,6 @@ locations:
 # `test-harness`, or `infrastructure`. The same vocabulary serves `target.kind`
 # on an edge. Harnesses are recorded rather than excluded, because changing a
 # package breaks the harness that tests it.
-#
-# Delete this key entirely where the project is not a monorepo.
 packages:
   - labels:
       primary: "pokemon-user-backend"
