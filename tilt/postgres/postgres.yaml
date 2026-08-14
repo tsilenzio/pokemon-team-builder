@@ -4,6 +4,9 @@ metadata:
   name: pokemon-postgres
 spec:
   replicas: 1
+  # RWO volume: a rolling update strands the replacement pod on the claim
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: pokemon-postgres
