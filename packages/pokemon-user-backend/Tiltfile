@@ -1,6 +1,6 @@
 local_resource(
     'backend: build',
-    cmd='pnpm exec nx build pokemon-user-backend',
+    cmd='pnpm -w exec nx build pokemon-user-backend',
     deps=[
         './src',
         './vite.config.ts',
