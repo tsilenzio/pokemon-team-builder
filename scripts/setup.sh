@@ -149,6 +149,10 @@ info "Running pnpm install..."
 pnpm install
 ok "Dependencies installed"
 
+info "Installing Playwright browsers..."
+pnpm exec playwright install
+ok "Playwright browsers installed"
+
 # ─────────────────────────────────────────────
 # Done
 # ─────────────────────────────────────────────
