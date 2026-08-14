@@ -29,7 +29,7 @@ This is a take-home project. If it goes well, we'll invite you to a 1-hour pairi
 
 ## Prerequisites
 
-- [nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+- [nvm](https://github.com/nvm-sh/nvm#installing-and-updating), or [mise](https://mise.jdx.dev) if you already use it (both honor the repo's Node pin)
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) with Kubernetes enabled
 - [Tilt](https://docs.tilt.dev/install.html) (`brew install tilt` on macOS)
 

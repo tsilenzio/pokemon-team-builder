@@ -28,28 +28,40 @@ echo -e "${RESET}"
 
 ERRORS=0
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+cd "$REPO_ROOT"
+
 # ─────────────────────────────────────────────
 # 1. nvm + Node
 # ─────────────────────────────────────────────
 header "1. Node.js"
 
-if [ -f "$HOME/.nvm/nvm.sh" ]; then
-  # shellcheck source=/dev/null
-  source "$HOME/.nvm/nvm.sh"
-elif command -v brew &>/dev/null && [ -f "$(brew --prefix nvm)/nvm.sh" ]; then
-  # shellcheck source=/dev/null
-  source "$(brew --prefix nvm)/nvm.sh"
-fi
-
-if ! command -v nvm &>/dev/null; then
-  fail "nvm not found. Install it: https://github.com/nvm-sh/nvm#installing-and-updating"
-  fail "Then re-run this script."
-  ERRORS=$((ERRORS + 1))
+# mise is also supported: it reads mise.toml (same pin as .nvmrc) and is used
+# automatically when installed. Otherwise nvm is the default path.
+if command -v mise &>/dev/null; then
+  info "mise found, installing pinned Node..."
+  mise install node
+  ok "Node $(mise exec -- node --version)"
 else
-  info "nvm found — installing/switching to Node LTS..."
-  nvm install --lts
-  nvm use --lts
-  ok "Node $(node --version)"
+  if [ -f "$HOME/.nvm/nvm.sh" ]; then
+    # shellcheck source=/dev/null
+    source "$HOME/.nvm/nvm.sh"
+  elif command -v brew &>/dev/null && [ -f "$(brew --prefix nvm)/nvm.sh" ]; then
+    # shellcheck source=/dev/null
+    source "$(brew --prefix nvm)/nvm.sh"
+  fi
+
+  if ! command -v nvm &>/dev/null; then
+    fail "nvm not found. Install it: https://github.com/nvm-sh/nvm#installing-and-updating"
+    fail "Then re-run this script."
+    ERRORS=$((ERRORS + 1))
+  else
+    info "nvm found, installing/switching to the pinned Node (.nvmrc)..."
+    nvm install
+    nvm use
+    ok "Node $(node --version)"
+  fi
 fi
 
 # ─────────────────────────────────────────────
@@ -132,10 +144,6 @@ fi
 # 5. Install dependencies
 # ─────────────────────────────────────────────
 header "5. Installing dependencies"
-
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-cd "$REPO_ROOT"
 
 info "Running pnpm install..."
 pnpm install
