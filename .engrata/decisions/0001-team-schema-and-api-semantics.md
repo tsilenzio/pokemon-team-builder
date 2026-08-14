@@ -136,3 +136,11 @@ position in "Sprite URLs are derived". Also superseded there: the closing
 sentence "the fix is one migration then", which assumed a column that derivation
 never created. The real fallback was always the migration that introduces the
 column in the first place.
+
+**The UI submits empty teams (added 2026-08-14, correctness pass, session
+d6c81573-61fe-4140-b7c0-f6df5e2d795c).** With the save button disabled on an
+empty selection, a saved team could never be cleared from the UI, only through
+the API directly. Save now submits the selection as it stands, empty included.
+This supersedes, in "Slot belongs to the server", the sentence "the UI just
+does not make an empty submit easy": the empty PUT clearing the team was
+always intended, and the UI now offers it rather than guarding against it.
