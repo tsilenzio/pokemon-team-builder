@@ -1,5 +1,5 @@
 import { MAX_TEAM_SIZE, PokemonDto, ProfileDto } from '@interview/pokemon-api-types';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import * as api from './api';
 import { PokemonGrid } from './pokemon-grid';
@@ -52,14 +52,26 @@ export function App() {
     [pokemon]
   );
 
+  // one generation for every team read and write: a select, create, or save
+  // invalidates any older in-flight response, so a slow fetch can never paint
+  // or save one profile's team under another
+  const teamRequestRef = useRef(0);
+
   const handleSelectProfile = async (id: string) => {
+    const requestId = ++teamRequestRef.current;
     setProfileId(id);
     setSaved(false);
     setTeamError(null);
     try {
       const savedTeam = await api.getTeam(id);
+      if (teamRequestRef.current !== requestId) {
+        return;
+      }
       setTeam(savedTeam.pokemonIds);
     } catch (error) {
+      if (teamRequestRef.current !== requestId) {
+        return;
+      }
       setTeam([]);
       setTeamError(errorMessage(error));
     }
@@ -69,6 +81,7 @@ export function App() {
     setCreateError(null);
     try {
       const profile = await api.createProfile(name);
+      teamRequestRef.current++;
       setProfiles((previous) => [...previous, profile]);
       setProfileId(profile.id);
       setTeam([]);
@@ -100,13 +113,20 @@ export function App() {
     if (!profileId || team.length === 0) {
       return;
     }
+    const requestId = ++teamRequestRef.current;
     setSaving(true);
     setTeamError(null);
     try {
       const savedTeam = await api.replaceTeam(profileId, team);
+      if (teamRequestRef.current !== requestId) {
+        return;
+      }
       setTeam(savedTeam.pokemonIds);
       setSaved(true);
     } catch (error) {
+      if (teamRequestRef.current !== requestId) {
+        return;
+      }
       setTeamError(errorMessage(error));
     } finally {
       setSaving(false);

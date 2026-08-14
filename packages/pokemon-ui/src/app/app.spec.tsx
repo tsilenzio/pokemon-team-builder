@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 import * as api from './api';
 import App from './app';
@@ -110,6 +110,42 @@ describe('App', () => {
     expect((await screen.findByRole('alert')).textContent).toBe(
       'profile name already taken'
     );
+  });
+
+  it('ignores a slow team fetch that lands after switching profiles', async () => {
+    const blue = { id: 'id-blue', name: 'Blue' };
+    vi.mocked(api.listProfiles).mockResolvedValue([red, blue]);
+    let resolveRedTeam!: (team: { pokemonIds: number[] }) => void;
+    vi.mocked(api.getTeam).mockImplementation((id) =>
+      id === 'id-red'
+        ? new Promise((resolve) => {
+            resolveRedTeam = resolve;
+          })
+        : Promise.resolve({ pokemonIds: [7] })
+    );
+    await renderApp();
+
+    fireEvent.change(screen.getByLabelText('Profile'), {
+      target: { value: 'id-red' },
+    });
+    fireEvent.change(screen.getByLabelText('Profile'), {
+      target: { value: 'id-blue' },
+    });
+    await screen.findByRole('button', {
+      name: 'Remove squirtle from slot 1',
+    });
+
+    // red's fetch finally lands, and must not paint under blue
+    await act(async () => {
+      resolveRedTeam({ pokemonIds: [1, 1, 1] });
+    });
+
+    expect(
+      screen.getByRole('button', { name: 'Remove squirtle from slot 1' })
+    ).toBeTruthy();
+    expect(
+      screen.queryByRole('button', { name: /Remove bulbasaur/ })
+    ).toBeNull();
   });
 
   it('loads the saved team in slot order when a profile is picked', async () => {
