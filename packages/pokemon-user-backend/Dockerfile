@@ -8,6 +8,7 @@ FROM base AS deps
 WORKDIR /app
 COPY ./package.json ./package.json
 COPY ./pnpm-lock.yaml ./pnpm-lock.yaml
+COPY ./pnpm-workspace.yaml ./pnpm-workspace.yaml
 RUN --mount=type=cache,target=/pnpm/.pnpm-store pnpm install --frozen-lockfile --prod
 
 FROM base AS runner

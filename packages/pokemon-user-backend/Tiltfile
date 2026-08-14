@@ -1,7 +1,13 @@
 local_resource(
-    'backend: build if changed',
-    serve_cmd='pnpm exec nx watch --projects pokemon-user-backend -- pnpm exec nx build pokemon-user-backend',
-    trigger_mode=TRIGGER_MODE_MANUAL,
+    'backend: build',
+    cmd='pnpm exec nx build pokemon-user-backend',
+    deps=[
+        './src',
+        './vite.config.ts',
+        './tsconfig.json',
+        './tsconfig.app.json',
+        '../../package.json',
+    ],
     labels=['backend']
 )
 
@@ -16,8 +22,7 @@ k8s_yaml(['./k8s/local/deployment.yaml'])
 k8s_resource(
     'pokemon-user-backend',
     port_forwards=3000,
-    resource_deps=['pokemon-postgres'],
+    resource_deps=['pokemon-postgres', 'backend: build'],
     labels=['backend'],
     links=['http://localhost:3000/api']
 )
-

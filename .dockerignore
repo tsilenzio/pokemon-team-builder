@@ -1,0 +1,11 @@
+node_modules
+**/node_modules
+.git
+.nx
+.engrata
+coverage
+tmp
+# root dist holds frontend build output; packages/*/dist must stay in context
+/dist
+*.log
+.DS_Store
