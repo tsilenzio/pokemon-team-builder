@@ -120,9 +120,12 @@ extension.
 
 For anyone extending this:
 
-- Every new `@Body` has to name its DTO through the ValidationPipe
-  `expectedType` option, the way the existing controllers do. The build strips
-  decorator metadata, so a bare `@Body` silently validates nothing.
+- Validation is one global `ValidationPipe` in `main.ts`, with `whitelist`,
+  `forbidNonWhitelisted`, and `transform` on. A bare `@Body` resolves its DTO
+  through `design:paramtypes`, which the build does emit. An earlier premise
+  that the build strips decorator metadata was wrong. New DTO properties still
+  need class-validator decorators, since `whitelist` silently strips anything
+  undecorated.
 - A new shared library alias has to be registered in both `tsconfig.base.json`
   and the consuming package's `vitest.config.ts`. The Vite build resolves
   through the Nx tsconfig-paths plugin, the test runner does not.
