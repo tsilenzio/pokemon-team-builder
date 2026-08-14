@@ -28,5 +28,5 @@ export default defineConfig({
     snapshot: false,
   },
 
-  debug: true,
+  debug: process.env['DB_DEBUG'] === 'true',
 });
