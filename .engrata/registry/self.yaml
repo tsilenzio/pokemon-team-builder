@@ -107,12 +107,6 @@ packages:
     kind: "infrastructure"
     appears_as: []
   - labels:
-      primary: "pokemon-user-backend-e2e"
-      secondary: []
-    path: "./packages/pokemon-user-backend-e2e"
-    kind: "test-harness"
-    appears_as: []
-  - labels:
       primary: "pokemon-ui-e2e"
       secondary: []
     path: "./packages/pokemon-ui-e2e"
@@ -124,4 +118,4 @@ packages:
 description: "Take-home interview exercise: a Pokemon team builder where a profile selects an ordered team of up to six from the first 150 Pokemon. Nx monorepo with a NestJS and MikroORM backend, a React and Vite UI, and a Tilt-driven local Kubernetes environment."
 dates:
   created_at: "2026-08-14T16:41:03Z"
-  updated_at: "2026-08-14T20:55:34Z"
+  updated_at: "2026-08-14T22:17:23Z"
