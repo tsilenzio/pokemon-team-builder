@@ -6,7 +6,8 @@ import { AppModule } from './modules/app/app.module.js';
 async function bootstrap() {
   process.on('uncaughtException', (error) => {
     console.error(error);
-    process.exit();
+    // a bare exit() is exit 0, which reports a crash as success to Kubernetes
+    process.exit(1);
   });
 
   const app = await NestFactory.create(AppModule);
