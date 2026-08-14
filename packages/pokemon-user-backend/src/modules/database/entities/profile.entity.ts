@@ -5,6 +5,6 @@ export class Profile {
   @PrimaryKey({ type: 'uuid' })
   id: string = crypto.randomUUID();
 
-  @Property({ type: 'text' })
+  @Property({ type: 'text', unique: true })
   name!: string;
 }
