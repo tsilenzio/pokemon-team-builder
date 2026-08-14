@@ -40,3 +40,4 @@ Thumbs.db
 
 .nx/
 .env
+packages/pokemon-ui-e2e/test-output/
