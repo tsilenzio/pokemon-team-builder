@@ -129,10 +129,10 @@ For anyone extending this:
 - A new shared library alias has to be registered in both `tsconfig.base.json`
   and the consuming package's `vitest.config.ts`. The Vite build resolves
   through the Nx tsconfig-paths plugin, the test runner does not.
-- Entity-to-entity imports stay extensionless. The MikroORM CLI loads the
-  config and the entity graph itself and its loader cannot resolve `.js`
-  specifiers onto `.ts` files. Everywhere else in the backend, imports carry
-  `.js` extensions.
+- Backend relative imports are extensionless except in `main.ts` and
+  `app.module.ts`, which carry `.js`. The MikroORM CLI loads the config and
+  the entity graph and its loader cannot resolve `.js` specifiers onto `.ts`
+  files, so everything on that load path stays extensionless.
 - The team size cap lives once, as `MAX_TEAM_SIZE` in
   `packages/pokemon-api-types`. The schema's CHECK mirrors it, the API error
   message cites it, and the UI disables the grid with it.
