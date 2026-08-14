@@ -4,6 +4,9 @@ import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 
 export default defineConfig({
   root: __dirname,
+  // a package-local node_modules/.vite breaks pnpm bin resolution from this
+  // directory, so the cache lives at the workspace root like pokemon-ui's
+  cacheDir: '../../node_modules/.vite/packages/pokemon-user-backend',
   plugins: [nxViteTsPaths()],
   build: {
     ssr: true,
