@@ -1,11 +1,27 @@
-# <project-name>: AI Assistant Notes
+# pokemon-team-builder: AI Assistant Notes
 
-**Owner**: <me | employer | other>
-**Visibility**: <public | private>
-**Strictness**: <strict | relaxed>, <one clause on what follows from owner and visibility, and whether the owner has pinned it against that default>
-**Assistance**: <hints | suggestions | solutions>
-**Reference projects**: <path or name, in priority order, or: none set>
+**Owner**: me
+**Visibility**: public
+**Strictness**: strict, public visibility forces the strict default and the owner has not pinned it otherwise
+**Assistance**: solutions
+**Reference projects**: none set
 **Precedence**: if a public root agents-file ever coexists with this one, this file overrides it on conflict (engrata/0024).
+
+## Ground rules
+
+Standing rules from the owner, in force for every session here:
+
+- This repository's full transcript and the `.engrata/` directory ship with the
+  owner's submission. Everything written here is for that audience.
+- Produce nothing until asked, one task then stop. Write complete files when
+  writing code. Keep moving between the owner's checkpoints without stopping to
+  ask permission. The owner makes the architecture decisions and reviews code
+  before it goes in. The owner states positions before asking, reviews come
+  back as findings with severity, and the owner makes the calls. Subagents read
+  and search only, and never write code or decide anything.
+- Conventional commits for code, `docs(engrata):` for engrata bookkeeping.
+  Explicit paths and never `git add -A`. One commit per fix or logical unit,
+  and engrata commits stay next to the code commits they narrate.
 
 ## Where this layer sits
 
@@ -51,17 +67,8 @@ rename are one operation, repoint stated first (engrata/0012 point 8).
 
 ## The conventions here are not this project's own
 
-<!-- engrata/0026 clause 4 requires the resolution target named once here, so a
-     reader who does not know where the standard lives has exactly one lookup.
-     That clause assumes this file is private. Where this layer ships in a public
-     repository it is not, and a local filesystem path is both a disclosure and
-     useless to the reader. The default below is therefore the public form, so
-     that failing to make the judgment fails safe. Swap in the filesystem path
-     only where the Visibility field above reads `private`. -->
-
-They come from the engrata standard, defined at
-`<a separate repository that is not public. Replace with the filesystem path only where Visibility above is private>`,
-in the `docs/decisions/` directory at that repository's root. Amendments to the
+They come from the engrata standard, defined in a separate repository that is
+not public, in the `docs/decisions/` directory at that repository's root. Amendments to the
 standard land there and nowhere else. Anything this project wants changed goes to
 that repository's inbox as a capture, never as an edit, because an edit made from
 here amends the standard on behalf of every project that follows it without the
@@ -78,10 +85,11 @@ the prefix is the only thing separating them (engrata/0026).
 Before editing or citing, confirm which tier a file sits in.
 
 **1. Authoritative specification, read-only for working sessions**:
-<name this project's authoritative documents, or state that it has none yet. A
-versioned `<instance>/SPEC/` directory per engrata/0022, an `ARCHITECTURE.md`, or
-the project's own committed docs tree. Say which, and say whether each belongs to
-this layer or to the project.> Working sessions do not edit these even when the
+No versioned `<instance>/SPEC/` exists yet. The accepted decision record
+`<instance>/decisions/0001-team-schema-and-api-semantics.md` governs the team
+schema and API semantics and belongs to this layer. The project's root
+`README.md` carries the exercise prompt and completion criteria, belongs to the
+project, and is upstream-authored. Working sessions do not edit these even when the
 implementation deviates. Record the deviation and leave the specification
 untouched. Specification changes happen only in a session whose task is that
 specification, with the `current` symlink flip as the owner's review gate.
@@ -236,8 +244,8 @@ overrides verbally in exceptions.
    append its tombstone to `<instance>/work/RESOLVED.md` with Owner set to your
    session directory name, and finalize the change record in
    `<instance>/sessions/<your-dir>/work/TKT-###.md`. Closure happens at wrap and
-   does not wait on a merge. <Declare specification impact where this project has
-   a specification.>
+   does not wait on a merge. This project has no specification yet, so no
+   impact declaration is owed.
 3. Promote follow-ups: tickets minted with Type and provisional rank,
    transcript-only rationale into your own
    `<instance>/sessions/<your-dir>/work/TKT-###.md` files, decisions into
@@ -282,24 +290,28 @@ keys. Details in `<instance>/sessions/README.md`.
 
 ## Project context
 
-<What this project is, what it does, and the shape a session needs to hold before
-touching anything. Where the code lives, what runs where, and which parts are
-load-bearing.>
+A take-home interview exercise: a Pokemon team builder where a profile selects
+an ordered team of up to six from the first 150 Pokemon. NestJS backend with
+MikroORM 7 on Postgres, React 19 UI served by Vite, local environment driven by
+Tilt onto a Docker Desktop Kubernetes cluster. The schema, seed, and API
+semantics are governed by decision record 0001 and its review addendum, and the
+migrations plus the committed PokeAPI capture are the load-bearing pieces: the
+database rebuilds from them on any fresh clone.
 
-<Where the project is a monorepo, say so and name its packages. A monorepo is one
-engrata project with one identity, one queue, one decision sequence, and one
-registry (engrata/0032 clause 12). Packages are declared in
-`<instance>/registry/self.yaml` under `packages:`, and an internal edge lives
-under the package that has it, at
-`<instance>/registry/packages/<package>/uses/<target>/`.>
+This is an Nx monorepo, one engrata project with one identity, one queue, one
+decision sequence, and one registry (engrata/0032 clause 12). Packages, declared
+in `<instance>/registry/self.yaml` under `packages:`: `pokemon-user-backend` and
+`pokemon-ui` (applications), `pokemon-api-types` (the shared request and
+response types both apps consume), and `pokemon-user-backend-e2e` plus
+`pokemon-ui-e2e` (test harnesses). An internal edge lives under the package that
+has it, at `<instance>/registry/packages/<package>/uses/<target>/`.
 
-<Cross-project orientation, where any exists, lives in `<instance>/RELATED.md`.
-The Reference projects line in the metadata block above does a different job,
-style guidance for code being written, and stays there.>
+No `RELATED.md` exists, and no cross-project orientation is recorded.
 
 ## Conventions
 
-- <Commit convention. Conventional commits unless this project does otherwise.>
+- Conventional commits for code and `docs(engrata):` for layer bookkeeping,
+  detailed under Ground rules above.
 - Work-item IDs (`TKT-###`) in the resolving commit's subject.
 - Prose in this layer follows the owner's global rules: no em-dashes, no
   semicolons as mid-sentence pauses, neutral factual voice in captured documents.
@@ -307,6 +319,11 @@ style guidance for code being written, and stays there.>
   read it. Records state what was decided and what was observed. Where the layer
   ships somewhere public, exactly one file orients a reader and that is
   `<instance>/README.md`. Everything behind that door stays a record.
-- <Language, framework, and testing conventions this project holds. Where the
-  owner is not `me`, the owning party's existing conventions take precedence over
-  the owner's defaults, so read the project's existing files before assuming.>
+- TypeScript throughout. Backend unit tests are vitest specs beside the code
+  under test, mocking the EntityManager by hand. The build strips decorator
+  metadata, so Nest constructor injection uses explicit `@Inject` tokens and
+  each `@Body` names its DTO via the ValidationPipe `expectedType` option.
+  Backend source imports carry `.js` extensions except in files the MikroORM
+  CLI loads (the config and the entity graph), which use extensionless
+  imports because the CLI's loader cannot map `.js` specifiers onto `.ts`
+  files.

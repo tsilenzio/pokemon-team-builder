@@ -45,7 +45,7 @@ keys:
 # project publishing none is invisible to fleet discovery and can only ever be
 # found by a label that happens to match. Empty is a legitimate end state,
 # reached by review rather than by omission.
-appears_as: []
+appears_as: ["pokemon-team-builder", "pokemon-postgres"]
 
 # Where the layer lives, written from the fleet home root.
 instance: "~/.engrata/instances/c767a8bb-51e0-4222-8493-439fc6c5dcf6"
@@ -54,7 +54,7 @@ instance: "~/.engrata/instances/c767a8bb-51e0-4222-8493-439fc6c5dcf6"
 # last seen at, and `commit == base` is exactly reachability from the default
 # branch.
 locations:
-  - path: "/Volumes/Code/workspace/repos/pokemon-team-builder"
+  - path: "~/Code/workspace/repos/pokemon-team-builder"
     watermark:
       commit: "65deaa799ea0ec38d9c268fa734e1df365f93f41"
       base: "65deaa799ea0ec38d9c268fa734e1df365f93f41"
@@ -87,18 +87,41 @@ locations:
 # package breaks the harness that tests it.
 #
 # Delete this key entirely where the project is not a monorepo.
-packages: []
-# packages:
-#   - labels:
-#       primary: "<package-label>"
-#       secondary: []          # supplied by the owner, never generated
-#     path: "./<path/from/repo/root>"
-#     kind: "application"
-#     appears_as: []
+packages:
+  - labels:
+      primary: "pokemon-user-backend"
+      secondary: []
+    path: "./packages/pokemon-user-backend"
+    kind: "application"
+    appears_as: ["pokemon-user-backend", "pokemon-postgres-service"]
+  - labels:
+      primary: "pokemon-ui"
+      secondary: []
+    path: "./packages/pokemon-ui"
+    kind: "application"
+    appears_as: []
+  - labels:
+      primary: "pokemon-api-types"
+      secondary: []
+    path: "./packages/pokemon-api-types"
+    kind: "library"
+    appears_as: []
+  - labels:
+      primary: "pokemon-user-backend-e2e"
+      secondary: []
+    path: "./packages/pokemon-user-backend-e2e"
+    kind: "test-harness"
+    appears_as: []
+  - labels:
+      primary: "pokemon-ui-e2e"
+      secondary: []
+    path: "./packages/pokemon-ui-e2e"
+    kind: "test-harness"
+    appears_as: []
 
 # One or two sentences on what this project is, so an agent meeting an unfamiliar
 # codebase orients from one file rather than a tree walk.
-description: null
+description: "Take-home interview exercise: a Pokemon team builder where a profile selects an ordered team of up to six from the first 150 Pokemon. Nx monorepo with a NestJS and MikroORM backend, a React and Vite UI, and a Tilt-driven local Kubernetes environment."
 dates:
   created_at: "2026-08-14T16:41:03Z"
-  updated_at: "2026-08-14T16:41:03Z"
+  updated_at: "2026-08-14T20:07:34Z"

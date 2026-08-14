@@ -37,3 +37,9 @@ keywords, and a pointer to the observing session's directory. Keyword density is
 load-bearing, because matching a second strike is a recall problem solved by
 reading this file top to bottom, not a search problem solved by two sessions
 months apart guessing the same grep term.
+
+- 2026-08-14: engrata init's placeholder check swept only the registry YAML, so
+  markdown template slots and instruction comments in README.md and AGENTS.md
+  survived adoption unnoticed, along with an absolute machine path in
+  registry/self.yaml. Caught at wrap, fixed forward.
+  (sessions/2026-08-14_1137_environment-pass/)

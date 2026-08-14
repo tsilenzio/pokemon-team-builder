@@ -1,11 +1,13 @@
-# <project-name> working layer
+# pokemon-team-builder working layer
 
 Layout: v1
 
-**Last Updated**: <YYYY-MM-DD> (<one sentence on the latest change>)
+**Last Updated**: 2026-08-14 (filled the init template placeholders and registered the monorepo packages)
 
-<One or two sentences: what this project is, in enough detail that a session
-landing here cold knows what it is working on.> Design records, work queue,
+This project is a take-home interview exercise: a Pokemon team builder where a
+profile picks an ordered team of up to six from the first 150 Pokemon, built as
+an Nx monorepo with a NestJS and MikroORM backend, a React and Vite UI, and a
+Tilt-driven local Kubernetes environment. Design records, work queue,
 session history, and this project's cross-project registry live here.
 `AGENTS.md` carries the working rules and loads into every session. This file is
 the index and the lifecycle reference.
@@ -14,30 +16,10 @@ The `Layout: v1` line is a machine-read marker for `engrata status`
 (engrata/0020). It names the layer's structural generation, not this project's
 version.
 
-<!-- REQUIRED WHERE THIS LAYER SHIPS IN A PUBLIC REPOSITORY. This file is the one
-     document in the layer written for a reader. Everything behind it is a
-     record and addresses nobody.
-
-     Three ways to handle the `engrata/NNNN` citations, in descending order of
-     what they are worth to an outside reader:
-
-     1. RESOLVE THEM. Ship a reference file carrying the cited rules, one short
-        entry per record, and the citations become live. This is the only option
-        under which they earn their place, and only the cited records are needed
-        rather than the whole corpus.
-     2. STRIP THEM. They are provenance for the owner and carry nothing outside
-        the fleet. A convention stated plainly, with no citation, loses nothing a
-        stranger could have used.
-     3. EXPLAIN THEM, with the paragraph below.
-
-     Decide once, here, and apply it to every file. Option 3 is the fallback,
-     not the default: a paragraph explaining that sixty references are dead on
-     purpose draws attention to them rather than settling them. Do not print a
-     local filesystem path under any option. -->
-
-<Citations of the form `engrata/NNNN` name records of engrata, the working-layer
-convention this project follows, and each one says which rule a convention came
-from. The standard itself lives in a separate repository which is not public.>
+Citations of the form `engrata/NNNN` name records of the external engrata
+standard, the working-layer convention this project follows, and each one says
+which rule a convention came from. The standard itself lives in a separate
+repository which is not public.
 
 
 ## Where this layer sits
@@ -110,9 +92,10 @@ For a session picking this project up cold:
 4. `<instance>/registry/self.yaml` for what this project is and what it contains,
    then any `notes.md` under `<instance>/registry/` for relationships a build
    tool cannot see.
-5. <The project's own authoritative documents, named here. A `SPEC/current/`
-   directory, an `ARCHITECTURE.md`, or the codebase's own docs tree. Say which,
-   and say whether they belong to this layer or to the project.>
+5. `<instance>/decisions/0001-team-schema-and-api-semantics.md`, the accepted
+   record governing the schema and API semantics, belongs to this layer. The
+   project's root `README.md` carries the exercise prompt and completion
+   criteria and belongs to the project. No `SPEC/` exists yet.
 6. The most recent `<instance>/sessions/*/NOTES.md` for where the last session
    stopped. Non-authoritative: verify before relying on it.
 
