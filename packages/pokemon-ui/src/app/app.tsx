@@ -110,7 +110,7 @@ export function App() {
   };
 
   const handleSubmit = async () => {
-    if (!profileId || team.length === 0) {
+    if (!profileId) {
       return;
     }
     const requestId = ++teamRequestRef.current;
@@ -163,11 +163,7 @@ export function App() {
               pokemonById={pokemonById}
               onRemove={handleRemove}
             />
-            <button
-              type="button"
-              onClick={handleSubmit}
-              disabled={team.length === 0 || saving}
-            >
+            <button type="button" onClick={handleSubmit} disabled={saving}>
               Save team
             </button>
             {saved && <p role="status">Team saved.</p>}

@@ -63,8 +63,8 @@ server-side from array position, so clients cannot create gaps.
 Team submission is a PUT of the full array, delete-and-insert in one
 transaction. The handler locks the profile row first, so two concurrent
 submissions serialize and the later one wins whole, never an interleaved team.
-An empty PUT clears the team, and the UI keeps its save button disabled when
-nothing is selected, so clearing stays an API operation.
+An empty PUT clears the team, and the UI's save button submits the selection
+as it stands, empty included, which is how a saved team is cleared.
 
 The full reasoning, including the alternatives that lost, is in
 `.engrata/decisions/0001-team-schema-and-api-semantics.md`.

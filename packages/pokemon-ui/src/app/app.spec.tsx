@@ -204,21 +204,24 @@ describe('App', () => {
     ).toBeTruthy();
   });
 
-  it('disables save with nothing selected, so an empty PUT stays unreachable', async () => {
+  it('saves an empty selection, which is how a saved team is cleared', async () => {
+    vi.mocked(api.getTeam).mockResolvedValue({ pokemonIds: [7] });
+    vi.mocked(api.replaceTeam).mockResolvedValue({ pokemonIds: [] });
     await renderApp();
     await pickProfile('id-red');
 
-    const save = screen.getByRole('button', { name: 'Save team' });
-    expect(save).toHaveProperty('disabled', true);
-
-    fireEvent.click(screen.getByRole('button', { name: '#1 bulbasaur' }));
-    expect(save).toHaveProperty('disabled', false);
-
     fireEvent.click(
-      screen.getByRole('button', { name: 'Remove bulbasaur from slot 1' })
+      await screen.findByRole('button', {
+        name: 'Remove squirtle from slot 1',
+      })
     );
-    expect(save).toHaveProperty('disabled', true);
-    expect(api.replaceTeam).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Save team' }));
+
+    await waitFor(() =>
+      expect(api.replaceTeam).toHaveBeenCalledWith('id-red', [])
+    );
+    expect((await screen.findByRole('status')).textContent).toBe('Team saved.');
+    expect(screen.getAllByText(/Slot \d empty/)).toHaveLength(6);
   });
 
   it('saves the team in slot order and renders the server response', async () => {
