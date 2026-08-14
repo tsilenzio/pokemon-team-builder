@@ -1,0 +1,82 @@
+.app {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1rem;
+  font-family: system-ui, sans-serif;
+}
+
+.profile-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem;
+}
+
+.profile-picker label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.profile-picker form {
+  display: flex;
+  align-items: end;
+  gap: 0.5rem;
+}
+
+.team-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+}
+
+.team-slot {
+  width: 7rem;
+  min-height: 7rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.team-slot-empty {
+  color: #888;
+  border-style: dashed;
+}
+
+.team-slot button,
+.pokemon-grid button {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.5rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-transform: capitalize;
+}
+
+.pokemon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+}
+
+.pokemon-grid li {
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.pokemon-grid button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}

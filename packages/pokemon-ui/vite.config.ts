@@ -10,6 +10,10 @@ export default defineConfig({
   server: {
     port: 4200,
     host: 'localhost',
+    // dev traffic stays same-origin and the backend keeps CORS off
+    proxy: {
+      '/api': 'http://localhost:3000',
+    },
   },
 
   preview: {
