@@ -1,0 +1,104 @@
+# The identity. A random uuid, minted once, never derived, never rewritten. It
+# names this project's instance directory and it is the only value an edge ever
+# carries, so a remote can move and history can be rewritten without breaking an
+# edge.
+id: "c767a8bb-51e0-4222-8493-439fc6c5dcf6"
+
+# Human-facing names. The primary is unique fleet-wide and is the name
+# ~/.engrata/projects/<label> is created under. Secondaries are alternates a
+# person or agent may use in conversation, and a secondary matching more than one
+# project resolves by asking, since only primaries are unique.
+labels:
+  primary: "pokemon-team-builder"
+  secondary: []
+
+# The three lookup keys, most trusted first. Indices for finding the identity,
+# and indices may be rebuilt. Keys accrue as they become available: a project
+# with no commits holds only `local`, gains `commit` at its first commit, and
+# gains `remote` when a remote appears, so registration is never blocked on git
+# state.
+#
+#   remote  the normalized origin, then `@`, then the root commit hash. Strongest,
+#           because the pair separates a fork or template copy, which shares a
+#           root commit but not a remote, from a plain clone, which shares both.
+#           Normalize exactly: drop the scheme, drop any `user@`, normalize the
+#           host separator, drop a trailing `.git`, drop trailing slashes,
+#           lowercase the host, and keep the path whole rather than assuming two
+#           segments, since forge subgroups produce deeper paths.
+#   commit  the root commit hash alone. A fork shares it, so a match against
+#           several projects resolves by asking rather than by picking.
+#   local   the uuid in <project-repo>/.engrata/.id. Last in trust and first in
+#           cost: resolving through it is a direct read, cheaper than either git
+#           key, and it ranks last only because copying a directory copies the
+#           file with it, so two repositories can hold one value.
+keys:
+  remote: "github.com/tsilenzio/pokemon-team-builder@8c5602ec41adabcb960bca73c70c2847a5e60d22"
+  commit: "8c5602ec41adabcb960bca73c70c2847a5e60d22"
+  local: "71181562-188d-4fd5-9462-6d9ba8dc2460"
+
+# Strings this project appears as inside OTHER projects' code: environment
+# variable names, package names, image names, URL fragments, client or class
+# names. The field name carries its direction, so it never holds names this
+# project uses for others.
+#
+# This is the surface every other project's cheap lookup matches against, so a
+# project publishing none is invisible to fleet discovery and can only ever be
+# found by a label that happens to match. Empty is a legitimate end state,
+# reached by review rather than by omission.
+appears_as: []
+
+# Where the layer lives, written from the fleet home root.
+instance: "~/.engrata/instances/c767a8bb-51e0-4222-8493-439fc6c5dcf6"
+
+# Every checkout of this project. A watermark pins the state each location was
+# last seen at, and `commit == base` is exactly reachability from the default
+# branch.
+locations:
+  - path: "/Volumes/Code/workspace/repos/pokemon-team-builder"
+    watermark:
+      commit: "65deaa799ea0ec38d9c268fa734e1df365f93f41"
+      base: "65deaa799ea0ec38d9c268fa734e1df365f93f41"
+      branch: "main"
+      committed_at: "2026-05-06T10:37:09-05:00"
+    dates:
+      added_at: "2026-08-14T16:41:03Z"
+      accessed_at: "2026-08-14T16:41:03Z"
+      # Distinct on purpose. A deletion is intentional, performed by the tool or
+      # on request. A disappearance means the path is no longer there.
+      disappeared_at: null
+      deleted_at: null
+
+# Monorepo members. A monorepo is one project with packages: one identity, one
+# queue, one decision sequence, one registry (engrata/0032 clause 12). Records
+# are governed by what changes together, and a monorepo exists precisely because
+# its parts change together.
+#
+# There is no `name` field, since the primary label is the name. Node names are
+# flat and globally unique rather than container-qualified, because encoding the
+# container into a name means extracting a service to its own repository breaks
+# every edge pointing at it.
+#
+# Paths render `./apps/api`. A path already beginning with a dot drops the
+# prefix, so `.packages/foo` rather than `./.packages/foo`.
+#
+# `kind` takes one of three values, spelled exactly: `application`,
+# `test-harness`, or `infrastructure`. The same vocabulary serves `target.kind`
+# on an edge. Harnesses are recorded rather than excluded, because changing a
+# package breaks the harness that tests it.
+#
+# Delete this key entirely where the project is not a monorepo.
+packages: []
+# packages:
+#   - labels:
+#       primary: "<package-label>"
+#       secondary: []          # supplied by the owner, never generated
+#     path: "./<path/from/repo/root>"
+#     kind: "application"
+#     appears_as: []
+
+# One or two sentences on what this project is, so an agent meeting an unfamiliar
+# codebase orients from one file rather than a tree walk.
+description: null
+dates:
+  created_at: "2026-08-14T16:41:03Z"
+  updated_at: "2026-08-14T16:41:03Z"
