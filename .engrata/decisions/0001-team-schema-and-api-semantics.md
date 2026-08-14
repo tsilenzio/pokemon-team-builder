@@ -103,6 +103,12 @@ up as a one-line CHECK migration is the desired place for it to show up.
 Adopted from the same finding: the CHECK violation and the slot key conflict
 both map to the same 400 in the API error layer, scheduled for the API phase.
 
+**Profile names are unique (added 2026-08-14, API phase).** The create-profile
+contract settles the name race in the database, catching the unique violation
+and returning 409 rather than check-then-insert. That contract requires a
+constraint the base record's schema did not carry, so `profile.name` gained
+`unique` as its own migration during the API phase.
+
 **Sprites are vendored, position reversed.** The rule the environment already
 follows is that setup may need the network (docker pulls, pnpm install) and a
 running system may not. With the seed data committed and the database rebuilt
