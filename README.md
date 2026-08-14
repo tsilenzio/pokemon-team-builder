@@ -33,6 +33,18 @@ Tilt builds the backend, deploys Postgres, waits for the database to answer
 with the expected credentials, and runs migrations, which create the schema and
 seed the 150 Pokemon. `tilt down` removes everything.
 
+## Screenshots
+
+Generated from the live UI by a Playwright spec rather than captured by hand,
+so they cannot drift from what the app renders. With the stack up, regenerate
+all three with `pnpm run media`.
+
+![The grid with a partial team](docs/media/grid-partial-team.png)
+
+![The same Pokemon holding two slots](docs/media/duplicate-slots.png)
+
+![The create profile form](docs/media/create-profile.png)
+
 ## The schema
 
 Three tables. `profile` (uuid key, unique name), `pokemon` (keyed by National
