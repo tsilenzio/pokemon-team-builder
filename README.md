@@ -1,53 +1,25 @@
-# Chorus Interview
+# Pokemon Team Builder
 
-## About this Interview
+A profile picks an ordered team of up to six from the first 150 Pokemon. NestJS
+and MikroORM 7 on Postgres behind the API, React 19 served by Vite in front,
+all of it running on a local Kubernetes cluster driven by Tilt. The database
+rebuilds from committed migrations and a committed PokeAPI capture, so a fresh
+clone needs the network only for installs.
 
-Welcome to Chorus Engineering's Interview project!
+The UI is deliberately plain: a profile picker with a one-field create form, a
+grid of the 150, six team slots, and a save button. No router, no state
+library. Selection and removal go by slot rather than by Pokemon, because the
+same Pokemon can legitimately hold two slots.
 
-We're looking for engineers who are experienced, passionate, and obsessed with strong systems and high productivity.
+## Running it
 
-To facilitate this, we provide an interview project that mirrors the technical stack we use here at Chorus.
-
-**You, the interviewee, have the power to decide if this is the technology that you want to work on.**
-
-The goal of this interview is to understand how you think and build. We care less about whether every feature is complete and more about the decisions you made along the way — your architecture choices, your tradeoffs, what you reached for and why. Show your work. A well-reasoned, thoughtfully structured solution will always stand out over one that just checks the boxes.
-
-This is a take-home project. If it goes well, we'll invite you to a 1-hour pairing session where we'll extend your work together — so treat it like something you'd actually hand off.
-
-## Tech Stack
-
-- React UI
-- Emotion CSS
-- Typescript
-- Node/NestJS Backend
-- NX Monorepo
-- Github Actions CI
-- PostgreSQL Database
-- Vite
-- Tilt
-- Docker Desktop + Kubernetes
-
-## Prerequisites
-
-- [nvm](https://github.com/nvm-sh/nvm#installing-and-updating), or [mise](https://mise.jdx.dev) if you already use it (both honor the repo's Node pin)
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) with Kubernetes enabled
-- [Tilt](https://docs.tilt.dev/install.html) (`brew install tilt` on macOS)
-
-## Getting Started
-
-**The Hiring Manager will send you a link to this repository.**
-
-Clone this repository, then run the setup script:
+Prerequisites: [nvm](https://github.com/nvm-sh/nvm#installing-and-updating) or
+[mise](https://mise.jdx.dev) (both honor the repo's Node pin),
+[Docker Desktop](https://www.docker.com/products/docker-desktop/) with
+Kubernetes enabled, and [Tilt](https://docs.tilt.dev/install.html).
 
 ```bash
-bash scripts/setup.sh
-```
-
-This will verify all prerequisites, install dependencies, and tell you exactly what to do next.
-
-Once setup is complete, start the dev environment:
-
-```bash
+bash scripts/setup.sh   # verifies prerequisites, installs dependencies and Playwright browsers
 tilt up
 ```
 
@@ -55,95 +27,132 @@ tilt up
 |----------|-----|
 | Frontend | http://localhost:4200 |
 | Backend  | http://localhost:3000/api |
-| Postgres | localhost:5432 |
+| Postgres | localhost:5432 (database `pokemon`, user `admin`, password `admin`) |
 
-Stop everything when you're done:
+Tilt builds the backend, deploys Postgres, waits for the database to answer
+with the expected credentials, and runs migrations, which create the schema and
+seed the 150 Pokemon. `tilt down` removes everything.
 
-```bash
-tilt down
+## The schema
+
+Three tables. `profile` (uuid key, unique name), `pokemon` (keyed by National
+Pokedex number, immutable reference data), and `team_member`:
+
+```sql
+CREATE TABLE team_member (
+  profile_id  uuid     NOT NULL REFERENCES profile(id) ON DELETE CASCADE,
+  slot        smallint NOT NULL CHECK (slot BETWEEN 1 AND 6),
+  pokemon_id  integer  NOT NULL REFERENCES pokemon(id),
+  PRIMARY KEY (profile_id, slot)
+);
 ```
 
-### Connecting to the Database
+A team is an ordered sequence, not a set. Slot 1 joins the battle first, and
+since switching costs a turn, that ordering is a choice the player authored.
+A plain many-to-many pivot stores a set and hands the order back however the
+database feels like producing it, which throws player data away. So the
+relationship is a real entity with a slot column, reads come back
+`ORDER BY slot`, and the write path round-trips the submitted array verbatim.
 
-Use whatever tool you'd like to connect to the database.
+The key does double duty: one row per `(profile_id, slot)` plus the CHECK
+bound means a seventh member cannot exist, with no trigger. Nothing constrains
+`pokemon_id`, so the same Pokemon can hold two slots on purpose, the way a
+player might run two of a species with different builds. Slot is assigned
+server-side from array position, so clients cannot create gaps.
 
-[We recommend DataGrip.](https://www.jetbrains.com/datagrip/)
+Team submission is a PUT of the full array, delete-and-insert in one
+transaction. The handler locks the profile row first, so two concurrent
+submissions serialize and the later one wins whole, never an interleaved team.
+An empty PUT clears the team, and the UI keeps its save button disabled when
+nothing is selected, so clearing stays an API operation.
 
-| Field    | Value     |
-|----------|-----------|
-| Host     | localhost |
-| Port     | 5432      |
-| Database | pokemon   |
-| Username | admin     |
-| Password | admin     |
+The full reasoning, including the alternatives that lost, is in
+`.engrata/decisions/0001-team-schema-and-api-semantics.md`.
 
-## Prompt
+## API
 
-Lets make a Pokémon Team builder!
+| Method | Path | Behavior |
+|---|---|---|
+| GET | `/api/pokemon` | The 150, id and name. |
+| GET | `/api/profiles` | Profiles, sorted by name. |
+| POST | `/api/profiles` | Create from `{name}`. 409 when the name is taken, settled by the database constraint rather than check-then-insert. |
+| GET | `/api/profiles/:profileId/team` | `{pokemonIds}` in slot order. 404 for an unknown profile. |
+| PUT | `/api/profiles/:profileId/team` | Full replace, slot from array position, response round-trips the array. 400 for a seventh member or an unknown Pokemon id, 404 for an unknown profile. |
 
-We want to create a way to select 6 Pokémon to be on our team.
-
-The UI should allow the user to:
-
-1. View a list of the first 150 Pokémon
-2. Select from the list of Pokémon
-3. Submit the Pokémon that we have selected to the backend.
-
-**It does not have to be a beautiful UX experience. We're aiming for functional.**
-
-### Completion Criteria
-
-Database Requirements
-
-- There should be a Profile table
-- There should be a Pokémon table
-- There should be a relationship between Pokémon and Profiles.
-
-UI Requirements
-
-- Show a list of the first 150 Pokémon
-- Show selectable Profiles
-- Select a profile, and choose up to 6 Pokémon.
-
-API Requirements
-
-- Return pokemon
-- Create Profiles
-- Handle receiving Pokémon related to Profiles
-
-## AI Use
-
-Use of AI-assisted programming is acceptable.
-
-If you use an LLM, add an `LLM_TRANSCRIPT.md` file to the repo with the following:
-
-- The tool and model used (e.g. Cursor, Claude Sonnet 4.5)
-- The **full conversation** — your prompts and the model's responses. Not just the generated output.
-
-## Submission Criteria
-
-All of your work should be located in a Github Repo.
-
-Ensure your repo is public, and submit the URL back to the hiring manager.
-
-### Troubleshooting
-
-> The setup script fails on a prerequisite.
-
-Read the output carefully — it will tell you exactly what's missing and link you to the install docs.
-
-> Docker Desktop says Kubernetes is not enabled.
-
-Open Docker Desktop → Settings → Kubernetes → check "Enable Kubernetes" → Apply & Restart.
-
-> `tilt up` fails immediately.
-
-Make sure Docker Desktop is running and Kubernetes is healthy. You can verify with:
+## Tests
 
 ```bash
-kubectl cluster-info --context docker-desktop
+pnpm exec nx test pokemon-user-backend   # unit specs beside the code, EntityManager mocked by hand
+pnpm exec nx test pokemon-ui             # component specs, api module mocked
+pnpm exec nx e2e pokemon-ui-e2e          # Playwright smoke test, needs `tilt up` running
 ```
 
-> The requirements are confusing. I'm stuck.
+The smoke test drives a real browser against the running stack and asserts the
+seeded grid renders through the live API. Setup installs the Playwright
+browsers.
 
-Contact the hiring manager, and inform them of the situation. Be specific and clear about your concerns or issues.
+## What I chose not to build, and why
+
+**An API-level e2e suite.** The scaffold shipped a backend e2e package on a
+Jest executor whose dependencies were never installed, so it never ran. I
+deleted it rather than converting it: a supertest-shaped suite against a live
+database would mostly restate what the unit specs already assert, at real cost
+in harness upkeep. The one thing it would add, the two-concurrent-PUTs race,
+I verified live instead, ten rounds of two concurrent PUTs with twenty 2xx
+responses and zero interleaved finals. The decision record keeps the test's
+design for whoever builds that suite later.
+
+**A CI typecheck step.** There is no CI in this repo. A typecheck gate is the
+first thing I would add to one, but it needs config work first: under
+TypeScript 6 a direct `tsc` run trips the `baseUrl` deprecation in
+`tsconfig.base.json`, and the `test` key in the Vite configs predates Vitest
+4's types. Both are recorded and left alone rather than churned mid-phase.
+Vite and Vitest compile without typechecking, so the gap is real.
+
+**The type effectiveness extension.** A team builder invites showing type
+coverage, which Pokemon your six are collectively weak to. It needs typing
+data the committed capture does not carry and a matchup table besides, which
+is a second data model and real UI surface. The exercise asks for a functional
+builder, so the seed captures id and name only and the extension stays an
+extension.
+
+## Development notes
+
+For anyone extending this:
+
+- Every new `@Body` has to name its DTO through the ValidationPipe
+  `expectedType` option, the way the existing controllers do. The build strips
+  decorator metadata, so a bare `@Body` silently validates nothing.
+- A new shared library alias has to be registered in both `tsconfig.base.json`
+  and the consuming package's `vitest.config.ts`. The Vite build resolves
+  through the Nx tsconfig-paths plugin, the test runner does not.
+- Entity-to-entity imports stay extensionless. The MikroORM CLI loads the
+  config and the entity graph itself and its loader cannot resolve `.js`
+  specifiers onto `.ts` files. Everywhere else in the backend, imports carry
+  `.js` extensions.
+- The team size cap lives once, as `MAX_TEAM_SIZE` in
+  `packages/pokemon-api-types`. The schema's CHECK mirrors it, the API error
+  message cites it, and the UI disables the grid with it.
+
+## Sprites
+
+The 150 sprites are from
+[PokeAPI's sprite repository](https://github.com/PokeAPI/sprites), captured
+once at seed time and vendored into `packages/pokemon-ui/public/sprites/` so
+the running app makes no network requests. Pokemon and Pokemon character
+names are trademarks of Nintendo.
+
+## Reading the history
+
+The repo carries two intertwined histories. The code alone:
+
+```bash
+git log --oneline -- ':!.engrata'
+```
+
+The working layer, decision records, work tracking, and session notes beside
+it:
+
+```bash
+git log --oneline -- .engrata/
+```
