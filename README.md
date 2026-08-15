@@ -122,13 +122,10 @@ I verified live instead, ten rounds of two concurrent PUTs with twenty 2xx
 responses and zero interleaved finals. The decision record keeps the test's
 design for whoever builds that suite later.
 
-**A CI typecheck step.** CI runs lint, tests, and builds on pull requests and
-on pushes to `main` (`.github/workflows/ci.yml`). The typecheck gate is the
-deliberate omission: a direct `tsc` run is red on the deprecated `baseUrl` in
-`tsconfig.base.json` under TypeScript 6, and fixing that properly means moving
-the workspace to project references rather than silencing the deprecation. Vite
-and Vitest compile without typechecking, so the gap is real, and closing it is
-the first change I'd make once the config moves.
+**A CI typecheck step.** `pnpm typecheck` runs `tsc --noEmit` over all four
+packages. It hasn't been added to CI yet. CI is configured in `.github/workflows/ci.yml` to run lint, tests,
+and builds. Vite and Vitest compile without typechecking, so a type error
+reaches a pull request with nothing in the way of it.
 
 **The type effectiveness extension.** A team builder invites showing type
 coverage, which Pokemon your six are collectively weak to. It needs typing
@@ -147,11 +144,17 @@ For anyone extending this:
   that the build strips decorator metadata was wrong. New DTO properties still
   need class-validator decorators: a request carrying an undecorated property
   is rejected with a 400 through `forbidNonWhitelisted`.
-- A new shared library alias goes in `tsconfig.base.json`, and also in the
-  consuming package's vitest config where it has one. The backend's
-  `vitest.config.ts` carries it because vitest resolves bare specifiers before
-  vite plugins run. The UI has no vitest config of its own and resolves
-  through the Nx tsconfig-paths plugin in `vite.config.ts`.
+- When creating new shared libraries, add the alias to `tsconfig.base.json` as
+  a relative path from the repo root, like
+  `./packages/<new-package>/src/index.ts`, since `baseUrl` became deprecated in
+  TypeScript 6 and removing it was necessary before typechecking could run. If
+  the package has its own vitest config, put the alias there too. Vitest
+  resolves imports before vite plugins run, so the plugin is too late.
+- Nx creates `test` and `typecheck` automatically for any package with a vite
+  or vitest config. A package without one, like `pokemon-api-types`, needs them
+  added explicitly to its own `project.json`. Packages inherit `lint` from the
+  `@nx/eslint` plugin. When unsure, run `nx show project <name>` to see what a
+  package actually has, which is not the same thing as what's in `project.json`.
 - Backend relative imports are extensionless except in `main.ts` and
   `app.module.ts`, which carry `.js`. The MikroORM CLI loads the config and
   the entity graph and its loader cannot resolve `.js` specifiers onto `.ts`

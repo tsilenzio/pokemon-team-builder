@@ -17,5 +17,5 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # no typecheck target on purpose, see the README's not-built section
+      # typecheck runs locally via pnpm typecheck, not set up here yet
       - run: pnpm exec nx run-many -t lint test build

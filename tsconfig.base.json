@@ -14,9 +14,8 @@
     "strictNullChecks": true,
     "target": "ES2022",
     "types": ["node"],
-    "baseUrl": ".",
     "paths": {
-      "@interview/pokemon-api-types": ["packages/pokemon-api-types/src/index.ts"]
+      "@interview/pokemon-api-types": ["./packages/pokemon-api-types/src/index.ts"]
     }
   }
 }

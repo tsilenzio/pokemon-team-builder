@@ -3,5 +3,11 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "packages/pokemon-api-types/src",
   "projectType": "library",
-  "tags": []
+  "tags": [],
+  "targets": {
+    "typecheck": {
+      "command": "tsc -p packages/pokemon-api-types/tsconfig.json --noEmit",
+      "cache": true
+    }
+  }
 }

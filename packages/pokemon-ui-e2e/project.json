@@ -5,5 +5,10 @@
   "sourceRoot": "packages/pokemon-ui-e2e/src",
   "implicitDependencies": ["pokemon-ui"],
   "// targets": "to see all targets run: nx show project pokemon-ui-e2e --web",
-  "targets": {}
+  "targets": {
+    "typecheck": {
+      "command": "tsc -p packages/pokemon-ui-e2e/tsconfig.json --noEmit",
+      "cache": true
+    }
+  }
 }
