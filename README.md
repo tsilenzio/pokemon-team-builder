@@ -87,7 +87,7 @@ The full reasoning, including the alternatives that lost, is in
 |---|---|---|
 | GET | `/api/pokemon` | The 150, id and name. |
 | GET | `/api/profiles` | Profiles, sorted by name. |
-| POST | `/api/profiles` | Create from `{name}`. 409 when the name is taken, settled by the database constraint rather than check-then-insert. |
+| POST | `/api/profiles` | Create from `{name}`, trimmed before validation. 400 for a blank or over-50-character name. 409 when the name is taken, settled by the database constraint rather than check-then-insert. |
 | GET | `/api/profiles/:profileId/team` | `{pokemonIds}` in slot order. 404 for an unknown profile. |
 | PUT | `/api/profiles/:profileId/team` | Full replace, slot from array position, response round-trips the array. 400 for a seventh member or an unknown Pokemon id, 404 for an unknown profile. |
 
@@ -137,11 +137,13 @@ For anyone extending this:
   `forbidNonWhitelisted`, and `transform` on. A bare `@Body` resolves its DTO
   through `design:paramtypes`, which the build does emit. An earlier premise
   that the build strips decorator metadata was wrong. New DTO properties still
-  need class-validator decorators, since `whitelist` silently strips anything
-  undecorated.
-- A new shared library alias has to be registered in both `tsconfig.base.json`
-  and the consuming package's `vitest.config.ts`. The Vite build resolves
-  through the Nx tsconfig-paths plugin, the test runner does not.
+  need class-validator decorators: a request carrying an undecorated property
+  is rejected with a 400 through `forbidNonWhitelisted`.
+- A new shared library alias goes in `tsconfig.base.json`, and also in the
+  consuming package's vitest config where it has one. The backend's
+  `vitest.config.ts` carries it because vitest resolves bare specifiers before
+  vite plugins run. The UI has no vitest config of its own and resolves
+  through the Nx tsconfig-paths plugin in `vite.config.ts`.
 - Backend relative imports are extensionless except in `main.ts` and
   `app.module.ts`, which carry `.js`. The MikroORM CLI loads the config and
   the entity graph and its loader cannot resolve `.js` specifiers onto `.ts`
@@ -155,7 +157,7 @@ For anyone extending this:
 The 150 sprites are from
 [PokeAPI's sprite repository](https://github.com/PokeAPI/sprites), captured
 once at seed time and vendored into `packages/pokemon-ui/public/sprites/` so
-the running app makes no network requests. Pokemon and Pokemon character
+the running app makes no third-party requests. Pokemon and Pokemon character
 names are trademarks of Nintendo.
 
 ## Reading the history

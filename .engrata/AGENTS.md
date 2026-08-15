@@ -91,9 +91,10 @@ Before editing or citing, confirm which tier a file sits in.
 No versioned `<instance>/SPEC/` exists yet. The accepted decision record
 `<instance>/decisions/0001-team-schema-and-api-semantics.md` governs the team
 schema and API semantics and belongs to this layer. The project's root
-`README.md` carries the exercise prompt and completion criteria, belongs to the
-project, and is upstream-authored. Working sessions do not edit these even when the
-implementation deviates. Record the deviation and leave the specification
+`README.md`, originally the upstream exercise brief, was rewritten into the
+project's own documentation at the owner's direction on 2026-08-14 and changes
+only on that direction. The brief survives in git history. Working sessions do
+not edit the decision record even when the implementation deviates. Record the deviation and leave the specification
 untouched. Specification changes happen only in a session whose task is that
 specification, with the `current` symlink flip as the owner's review gate.
 
