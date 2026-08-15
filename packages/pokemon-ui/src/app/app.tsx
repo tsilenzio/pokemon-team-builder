@@ -20,6 +20,7 @@ export function App() {
   const [createError, setCreateError] = useState<string | null>(null);
 
   const [team, setTeam] = useState<number[]>([]);
+  const [teamLoading, setTeamLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [teamError, setTeamError] = useState<string | null>(null);
@@ -53,13 +54,18 @@ export function App() {
   );
 
   // one generation for every team read and write: a select, create, or save
-  // invalidates any older in-flight response, so a slow fetch can never paint
-  // or save one profile's team under another
+  // invalidates any older in-flight response, so a stale response never paints
+  // under the profile that replaced it. It guards responses and not the forming
+  // of a request, which is what teamLoading is for: profileId advances the
+  // moment a profile is picked, so until its team lands there is no team to
+  // save and the Save button stays disabled
   const teamRequestRef = useRef(0);
 
   const handleSelectProfile = async (id: string) => {
     const requestId = ++teamRequestRef.current;
     setProfileId(id);
+    setTeam([]);
+    setTeamLoading(true);
     setSaved(false);
     setTeamError(null);
     try {
@@ -72,8 +78,11 @@ export function App() {
       if (teamRequestRef.current !== requestId) {
         return;
       }
-      setTeam([]);
       setTeamError(errorMessage(error));
+    } finally {
+      if (teamRequestRef.current === requestId) {
+        setTeamLoading(false);
+      }
     }
   };
 
@@ -85,6 +94,8 @@ export function App() {
       setProfiles((previous) => [...previous, profile]);
       setProfileId(profile.id);
       setTeam([]);
+      // the bump above orphans a pending select's finally, so clear its flag here
+      setTeamLoading(false);
       setSaved(false);
       setTeamError(null);
       return true;
@@ -163,7 +174,11 @@ export function App() {
               pokemonById={pokemonById}
               onRemove={handleRemove}
             />
-            <button type="button" onClick={handleSubmit} disabled={saving}>
+            <button
+              type="button"
+              onClick={handleSubmit}
+              disabled={saving || teamLoading}
+            >
               Save team
             </button>
             {saved && <p role="status">Team saved.</p>}
@@ -177,7 +192,7 @@ export function App() {
         <h2>Pokemon</h2>
         <PokemonGrid
           pokemon={pokemon}
-          disabled={!profileId || teamFull}
+          disabled={!profileId || teamFull || teamLoading}
           onPick={handlePick}
         />
       </section>

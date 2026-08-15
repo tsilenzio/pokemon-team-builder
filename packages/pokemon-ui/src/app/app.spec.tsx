@@ -148,6 +148,51 @@ describe('App', () => {
     ).toBeNull();
   });
 
+  it('locks save and the grid until the picked profile’s team lands', async () => {
+    const blue = { id: 'id-blue', name: 'Blue' };
+    vi.mocked(api.listProfiles).mockResolvedValue([red, blue]);
+    let resolveBlueTeam!: (team: { pokemonIds: number[] }) => void;
+    vi.mocked(api.getTeam).mockImplementation((id) =>
+      id === 'id-red'
+        ? Promise.resolve({ pokemonIds: [7] })
+        : new Promise((resolve) => {
+            resolveBlueTeam = resolve;
+          })
+    );
+    await renderApp();
+    await pickProfile('id-red');
+    await screen.findByRole('button', { name: 'Remove squirtle from slot 1' });
+
+    fireEvent.change(screen.getByLabelText('Profile'), {
+      target: { value: 'id-blue' },
+    });
+
+    // red's team is gone from the slots and there is nothing to save yet
+    expect(screen.getAllByText(/Slot \d empty/)).toHaveLength(6);
+    expect(screen.getByRole('button', { name: 'Save team' })).toHaveProperty(
+      'disabled',
+      true
+    );
+    expect(
+      screen.getByRole('button', { name: '#1 bulbasaur' })
+    ).toHaveProperty('disabled', true);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save team' }));
+    expect(api.replaceTeam).not.toHaveBeenCalled();
+
+    await act(async () => {
+      resolveBlueTeam({ pokemonIds: [4] });
+    });
+
+    expect(
+      screen.getByRole('button', { name: 'Remove charmander from slot 1' })
+    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Save team' })).toHaveProperty(
+      'disabled',
+      false
+    );
+  });
+
   it('loads the saved team in slot order when a profile is picked', async () => {
     vi.mocked(api.getTeam).mockResolvedValue({ pokemonIds: [7, 4] });
     await renderApp();
