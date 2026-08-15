@@ -103,6 +103,14 @@ The smoke test drives a real browser against the running stack and asserts the
 seeded grid renders through the live API. Setup installs the Playwright
 browsers.
 
+## Lint on commit
+
+The exercise did not ask for this. It is tooling I have added to prior
+personal projects and contributed to my employer's projects, set up here to
+show some of what I do on my own.
+
+I use `husky` to install a git pre-commit hook. On commit the hook runs `lint-staged`, which has eslint fix staged TS/TSX/JS/JSX/MJS files and then restages them. Beyond that nothing I found did what I wanted, so I solved it myself. Partially staged files are skipped because putting your unstaged work back over a line the fixer rewrote risks a merge conflict. A file that still fails lint afterward does not block the commit. CI already blocks on lint, so the hook is here to save a round trip rather than to enforce anything. The two triggers, `onPartiallyStaged` and `onLintError`, take a log level and an allow-or-block action in `lint-staged.config.mjs`, and adding `LINT_AUTOFIX=off` to your env disables it per machine without dirtying the repo. The package.json `prepare` script uses `|| exit 0` rather than `|| true`, since `cmd.exe` has no `true` and a failure there aborts the install.
+
 ## What I chose not to build, and why
 
 **An API-level e2e suite.** The scaffold shipped a backend e2e package on a

@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
+    "prepare": "husky || exit 0",
     "pokemon-ui:serve": "nx run pokemon-ui:serve",
     "pokemon-user-backend:serve": "nx run pokemon-user-backend:serve",
     "start": "concurrently --kill-others \"pnpm pokemon-ui:serve\" \"pnpm pokemon-user-backend:serve\"",
@@ -69,7 +70,9 @@
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-playwright": "^2.10.2",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "husky": "^9.1.7",
     "jsdom": "^29.1.1",
+    "lint-staged": "^17.3.0",
     "nx": "^22.7.1",
     "prettier": "^3.8.3",
     "tsx": "^4.21.0",
@@ -97,5 +100,8 @@
       "nx",
       "unrs-resolver"
     ]
+  },
+  "nx": {
+    "includedScripts": []
   }
 }
