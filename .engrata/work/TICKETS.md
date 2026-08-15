@@ -85,4 +85,3 @@ Rules of the file:
 
 | ID | P# | Type | Description | Blocked-by | Owner |
 |---|---|---|---|---|---|
-| TKT-004 | P2 | chore | Docs and packaging phase: README, screenshots, CI, and LLM_TRANSCRIPT.md done, remaining is the owner's final transcript export and the push (detail: 2026-08-14_1522_ui-slice-and-test-pass) | | |
