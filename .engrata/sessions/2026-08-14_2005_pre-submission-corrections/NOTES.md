@@ -71,13 +71,24 @@ all projects.
   export, added by the final commit.
 - This directory and its contents.
 
-## Raised and deliberately not acted on
+## Raised, then acted on after the wrap
 
-`LLM_TRANSCRIPT.md:3` says the project was built with Claude Fable 5. That was
-true of sessions one and two. This session ran Opus 5, so the line is now
-incomplete for a file that names three sessions. The owner scoped this session
-to the six corrections and asked for anything else to be reported rather than
-fixed, so the line stands as written.
+Written at wrap: `LLM_TRANSCRIPT.md:3` said the project was built with Claude
+Fable 5, true of sessions one and two but not of this one, which ran Opus 5. It
+was reported rather than fixed, because the owner had scoped the session to the
+six corrections.
+
+After the wrap the owner directed the fix, so line 3 now names the model per
+session, verified against the three exports: sessions one and two open on a
+Fable 5 banner with a `/model Fable` command, session three on an Opus 5 banner
+with none. The owner also caught that the paragraph below it still opened on
+"The full conversations" while every export collapses tool calls to summary
+lines, 119, 101, and 20 `ctrl+o to expand` markers across the three files. That
+paragraph now separates the two: prompts and responses in full, tool calls
+collapsed. Both edits rode the session's final commit alongside the export.
+
+This section and the appended section in `work/TKT-007.md` are this directory's
+only post-wrap changes, made by the directory's own session.
 
 ## Known unknowns
 
