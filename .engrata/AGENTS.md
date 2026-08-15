@@ -306,9 +306,9 @@ This is an Nx monorepo, one engrata project with one identity, one queue, one
 decision sequence, and one registry (engrata/0032 clause 12). Packages, declared
 in `<instance>/registry/self.yaml` under `packages:`: `pokemon-user-backend` and
 `pokemon-ui` (applications), `pokemon-api-types` (the shared request and
-response types both apps consume), and `pokemon-user-backend-e2e` plus
-`pokemon-ui-e2e` (test harnesses). An internal edge lives under the package that
-has it, at `<instance>/registry/packages/<package>/uses/<target>/`.
+response types both apps consume), and `pokemon-ui-e2e` (test harness). An
+internal edge lives under the package that has it, at
+`<instance>/registry/packages/<package>/uses/<target>/`.
 
 No `RELATED.md` exists, and no cross-project orientation is recorded.
 
@@ -319,10 +319,13 @@ No `RELATED.md` exists, and no cross-project orientation is recorded.
 - Work-item IDs (`TKT-###`) in the resolving commit's subject.
 - Prose in this layer follows the owner's global rules: no em-dashes, no
   semicolons as mid-sentence pauses, neutral factual voice in captured documents.
-- No document in this layer describes, addresses, or speculates about who will
-  read it. Records state what was decided and what was observed. Where the layer
-  ships somewhere public, exactly one file orients a reader and that is
-  `<instance>/README.md`. Everything behind that door stays a record.
+- No document in this layer is written to be read by whoever receives the
+  submission. Records state what was decided and what was observed, and they
+  carry no line whose work is to impress, to justify the layer's existence, or
+  to anticipate a grader. Writing to a future session is not that, and neither
+  is naming whoever maintains this later, so both are ordinary. Where the layer
+  ships somewhere public, `<instance>/README.md` is the file that introduces it
+  and nothing else takes that job.
 - TypeScript throughout. Backend unit tests are vitest specs beside the code
   under test, mocking the EntityManager by hand. The build emits decorator
   metadata, checked empirically 2026-08-14 (`design:paramtypes` present in the

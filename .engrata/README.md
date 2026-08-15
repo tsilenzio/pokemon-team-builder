@@ -2,7 +2,7 @@
 
 Layout: v1
 
-**Last Updated**: 2026-08-14 (filled the init template placeholders and registered the monorepo packages)
+**Last Updated**: 2026-08-14 (reading order item 5 describes the rewritten root README rather than the exercise prompt)
 
 This project is a take-home interview exercise: a Pokemon team builder where a
 profile picks an ordered team of up to six from the first 150 Pokemon, built as
@@ -94,8 +94,10 @@ For a session picking this project up cold:
    tool cannot see.
 5. `<instance>/decisions/0001-team-schema-and-api-semantics.md`, the accepted
    record governing the schema and API semantics, belongs to this layer. The
-   project's root `README.md` carries the exercise prompt and completion
-   criteria and belongs to the project. No `SPEC/` exists yet.
+   project's root `README.md` is the project's own documentation, covering how
+   to run it, how it is built, and what was deliberately left out, and belongs
+   to the project. It carried the exercise prompt until it was rewritten on
+   2026-08-14, and the prompt survives in git history. No `SPEC/` exists yet.
 6. The most recent `<instance>/sessions/*/NOTES.md` for where the last session
    stopped. Non-authoritative: verify before relying on it.
 
