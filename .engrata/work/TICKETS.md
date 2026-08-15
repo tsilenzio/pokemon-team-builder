@@ -85,5 +85,3 @@ Rules of the file:
 
 | ID | P# | Type | Description | Blocked-by | Owner |
 |---|---|---|---|---|---|
-| TKT-006 | P1 | bug | `handleSubmit` writes the outgoing profile's team onto the incoming one while `handleSelectProfile`'s `getTeam` is in flight: `profileId` advances at once, `team` is never cleared, and Save stays enabled. The `teamRequestRef` comment overclaims a guard that covers responses and not request formation | | wip:506c78c1-a802-42ae-95ac-060967861ca0 |
-| TKT-007 | P1 | chore | Pre-submission documentation corrections: `LLM_TRANSCRIPT.md` export provenance and a third session, the deleted `pokemon-user-backend-e2e` in the AGENTS.md packages list, the audience convention that five files in this layer break, `.engrata/README.md`'s reading order describing the pre-rewrite root README, the Nx scaffold page title, and the README's CI trigger claim | | wip:506c78c1-a802-42ae-95ac-060967861ca0 |

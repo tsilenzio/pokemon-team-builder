@@ -43,3 +43,10 @@ months apart guessing the same grep term.
   survived adoption unnoticed, along with an absolute machine path in
   registry/self.yaml. Caught at wrap, fixed forward.
   (sessions/2026-08-14_1137_environment-pass/)
+- 2026-08-14: the AGENTS.md audience convention was adopted without being checked
+  against the layer it governs, and five files contradicted it from the moment it
+  was written, three of them uneditable by then (a frozen decision record, an
+  append-only tombstone, and engrata instance-template files). New convention
+  written, existing content never swept. Caught by the owner at pre-submission
+  review, rule rewritten to fit rather than content edited to comply.
+  (sessions/2026-08-14_2005_pre-submission-corrections/)
