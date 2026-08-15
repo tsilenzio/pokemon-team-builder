@@ -85,5 +85,4 @@ Rules of the file:
 
 | ID | P# | Type | Description | Blocked-by | Owner |
 |---|---|---|---|---|---|
-| TKT-002 | P2 | chore | Ship an extract of the engrata records cited as `engrata/NNNN` across this layer so the citations resolve for submission readers, worked in the docs phase | | |
-| TKT-004 | P2 | chore | Docs and packaging phase: project README and submission packaging, TKT-002's extract ships alongside it | | wip:d6c81573-61fe-4140-b7c0-f6df5e2d795c |
+| TKT-004 | P2 | chore | Docs and packaging phase: README, screenshots, CI, and LLM_TRANSCRIPT.md done, remaining is the owner's final transcript export and the push (detail: 2026-08-14_1522_ui-slice-and-test-pass) | | |
