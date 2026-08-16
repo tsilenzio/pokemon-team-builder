@@ -94,14 +94,18 @@ The full reasoning, including the alternatives that lost, is in
 ## Tests
 
 ```bash
-pnpm exec nx test pokemon-user-backend   # unit specs beside the code, EntityManager mocked by hand
-pnpm exec nx test pokemon-ui             # component specs, api module mocked
-pnpm exec nx e2e pokemon-ui-e2e          # Playwright smoke test, needs `tilt up` running
+pnpm lint        # eslint over the packages, pnpm lint:fix to autofix
+pnpm typecheck   # tsc --noEmit over all four packages
+pnpm test:unit   # unit specs for both apps, nothing else needs to run
+pnpm test:ui     # Playwright smoke test in a browser, needs `tilt up` running
+pnpm check       # lint, typecheck, unit specs, builds. Runs on a bare checkout
 ```
 
 The smoke test drives a real browser against the running stack and asserts the
 seeded grid renders through the live API. Setup installs the Playwright
 browsers.
+
+CI runs `pnpm check` on pull requests and pushes to `main`, configured in `.github/workflows/ci.yaml`, so that every change gets lint, typechecking, the unit tests, and a verified build of `pokemon-ui` and `pokemon-user-backend`.
 
 ## Lint on commit
 
@@ -121,11 +125,6 @@ in harness upkeep. The one thing it would add, the two-concurrent-PUTs race,
 I verified live instead, ten rounds of two concurrent PUTs with twenty 2xx
 responses and zero interleaved finals. The decision record keeps the test's
 design for whoever builds that suite later.
-
-**A CI typecheck step.** `pnpm typecheck` runs `tsc --noEmit` over all four
-packages. It hasn't been added to CI yet. CI is configured in `.github/workflows/ci.yml` to run lint, tests,
-and builds. Vite and Vitest compile without typechecking, so a type error
-reaches a pull request with nothing in the way of it.
 
 **The type effectiveness extension.** A team builder invites showing type
 coverage, which Pokemon your six are collectively weak to. It needs typing
@@ -155,6 +154,8 @@ For anyone extending this:
   added explicitly to its own `project.json`. Packages inherit `lint` from the
   `@nx/eslint` plugin. When unsure, run `nx show project <name>` to see what a
   package actually has, which is not the same thing as what's in `project.json`.
+- Vite and Vitest compile without typechecking, so a type error is not caught
+  by a dev server or a test run. Only `pnpm typecheck` and CI will catch it.
 - Backend relative imports are extensionless except in `main.ts` and
   `app.module.ts`, which carry `.js`. The MikroORM CLI loads the config and
   the entity graph and its loader cannot resolve `.js` specifiers onto `.ts`

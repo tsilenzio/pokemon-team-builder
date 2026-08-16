@@ -4,11 +4,22 @@
   "license": "MIT",
   "scripts": {
     "prepare": "husky || exit 0",
-    "pokemon-ui:serve": "nx run pokemon-ui:serve",
-    "pokemon-user-backend:serve": "nx run pokemon-user-backend:serve",
-    "start": "concurrently --kill-others \"pnpm pokemon-ui:serve\" \"pnpm pokemon-user-backend:serve\"",
+    "pokemon-ui:serve": "pnpm dev:ui",
+    "pokemon-user-backend:serve": "pnpm dev:api",
+    "dev:ui": "nx run pokemon-ui:serve",
+    "dev:api": "nx run pokemon-user-backend:serve",
+    "dev": "concurrently --kill-others -n ui,api \"pnpm dev:ui\" \"pnpm dev:api\"",
+    "start": "pnpm build:api && node packages/pokemon-user-backend/dist/main.js",
     "media": "playwright test -c packages/pokemon-ui-e2e/playwright.media.config.ts",
-    "typecheck": "nx run-many -t typecheck"
+    "lint": "nx run-many -t lint",
+    "lint:fix": "nx run-many -t lint --args=\"--fix\"",
+    "typecheck": "nx run-many -t typecheck",
+    "test:unit": "nx run-many -t test",
+    "test:ui": "nx run pokemon-ui-e2e:e2e",
+    "build": "nx run-many -t build",
+    "build:api": "nx run pokemon-user-backend:build",
+    "build:ui": "nx run pokemon-ui:build",
+    "check": "concurrently --group -n lint,types,unit,build \"pnpm lint\" \"pnpm typecheck\" \"pnpm test:unit\" \"pnpm build\""
   },
   "private": true,
   "dependencies": {

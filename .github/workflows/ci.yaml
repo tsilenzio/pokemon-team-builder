@@ -17,5 +17,4 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # typecheck runs locally via pnpm typecheck, not set up here yet
-      - run: pnpm exec nx run-many -t lint test build
+      - run: pnpm check
