@@ -1,7 +1,7 @@
 import { Controller, Get } from '@nestjs/common';
 
-@Controller()
-export class AppController {
+@Controller('health')
+export class HealthController {
   @Get('hello')
   hello(): { message: string } {
     return { message: 'Hello, World!' };
