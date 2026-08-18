@@ -90,6 +90,7 @@ The full reasoning, including the alternatives that lost, is in
 | POST | `/api/profiles` | Create from `{name}`, trimmed before validation. 400 for a blank or over-50-character name. 409 when the name is taken, settled by the database constraint rather than check-then-insert. |
 | GET | `/api/profiles/:profileId/team` | `{pokemonIds}` in slot order. 404 for an unknown profile. |
 | PUT | `/api/profiles/:profileId/team` | Full replace, slot from array position, response round-trips the array. 400 for a seventh member or an unknown Pokemon id, 404 for an unknown profile. |
+| GET | `/api/health` | `{status}`. 503 when the database probe fails, and the error is kept out of the response. |
 
 ## Tests
 
