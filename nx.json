@@ -4,6 +4,7 @@
   "plugins": [
     {
       "plugin": "@nx/vite/plugin",
+      "exclude": ["packages/pokemon-user-backend-e2e/**"],
       "options": {
         "buildTargetName": "build",
         "testTargetName": "test",

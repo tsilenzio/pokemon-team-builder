@@ -118,15 +118,6 @@ I use `husky` to install a git pre-commit hook. On commit the hook runs `lint-st
 
 ## What I chose not to build, and why
 
-**An API-level e2e suite.** The scaffold shipped a backend e2e package on a
-Jest executor whose dependencies were never installed, so it never ran. I
-deleted it rather than converting it: a supertest-shaped suite against a live
-database would mostly restate what the unit specs already assert, at real cost
-in harness upkeep. The one thing it would add, the two-concurrent-PUTs race,
-I verified live instead, ten rounds of two concurrent PUTs with twenty 2xx
-responses and zero interleaved finals. The decision record keeps the test's
-design for whoever builds that suite later.
-
 **The type effectiveness extension.** A team builder invites showing type
 coverage, which Pokemon your six are collectively weak to. It needs typing
 data the committed capture does not carry and a matchup table besides, which
