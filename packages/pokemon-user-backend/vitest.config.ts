@@ -3,6 +3,7 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
+    watch: false,
     globals: true,
     root: __dirname,
     // vitest resolves bare specifiers with node before vite plugins run,
