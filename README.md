@@ -98,8 +98,11 @@ The full reasoning, including the alternatives that lost, is in
 pnpm lint        # eslint over the packages, pnpm lint:fix to autofix
 pnpm typecheck   # tsc --noEmit over all four packages
 pnpm test:unit   # unit specs for both apps, nothing else needs to run
+pnpm test:api    # the API suite over HTTP, needs a backend on :3000
 pnpm test:ui     # Playwright smoke test in a browser, needs `tilt up` running
+pnpm test        # unit and API together
 pnpm check       # lint, typecheck, unit specs, builds. Runs on a bare checkout
+pnpm check:all   # the same, plus the API and UI e2e suites, needs `tilt up` running
 ```
 
 The smoke test drives a real browser against the running stack and asserts the

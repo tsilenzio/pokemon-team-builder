@@ -14,12 +14,15 @@
     "lint": "nx run-many -t lint",
     "lint:fix": "nx run-many -t lint --args=\"--fix\"",
     "typecheck": "nx run-many -t typecheck",
+    "test": "concurrently --group -n unit,api \"pnpm test:unit\" \"pnpm test:api\"",
     "test:unit": "nx run-many -t test",
+    "test:api": "nx run pokemon-user-backend-e2e:e2e",
     "test:ui": "nx run pokemon-ui-e2e:e2e",
     "build": "nx run-many -t build",
     "build:api": "nx run pokemon-user-backend:build",
     "build:ui": "nx run pokemon-ui:build",
-    "check": "concurrently --group -n lint,types,unit,build \"pnpm lint\" \"pnpm typecheck\" \"pnpm test:unit\" \"pnpm build\""
+    "check": "concurrently --group -n lint,types,unit,build \"pnpm lint\" \"pnpm typecheck\" \"pnpm test:unit\" \"pnpm build\"",
+    "check:all": "concurrently --group -n lint,types,test,ui,build \"pnpm lint\" \"pnpm typecheck\" \"pnpm test\" \"pnpm test:ui\" \"pnpm build\""
   },
   "private": true,
   "dependencies": {
