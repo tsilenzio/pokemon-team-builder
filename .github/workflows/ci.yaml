@@ -5,12 +5,12 @@ on:
     branches: [main]
   pull_request:
 
+# Both jobs infer the pnpm version from package.json
 jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # reads the pnpm version from packageManager in package.json
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -18,3 +18,40 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+  e2e:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: admin
+          POSTGRES_PASSWORD: admin
+          POSTGRES_DB: pokemon
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:api
+      - run: ../../node_modules/.bin/mikro-orm migration:up
+        working-directory: packages/pokemon-user-backend
+      - name: Start the backend
+        id: backend
+        run: pnpm start
+        background: true
+      - uses: iFaxity/wait-on-action@a7d13170ec542bdca4ef8ac4b15e9c6aa00a6866 # v1.2.1
+        with:
+          resource: http://localhost:3000/api/health
+          timeout: 90000
+      - run: pnpm test:api
+      - name: Stop the backend
+        cancel: backend

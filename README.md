@@ -90,7 +90,7 @@ The full reasoning, including the alternatives that lost, is in
 | POST | `/api/profiles` | Create from `{name}`, trimmed before validation. 400 for a blank or over-50-character name. 409 when the name is taken, settled by the database constraint rather than check-then-insert. |
 | GET | `/api/profiles/:profileId/team` | `{pokemonIds}` in slot order. 404 for an unknown profile. |
 | PUT | `/api/profiles/:profileId/team` | Full replace, slot from array position, response round-trips the array. 400 for a seventh member or an unknown Pokemon id, 404 for an unknown profile. |
-| GET | `/api/health` | `{status}`. 503 when the database probe fails, and the error is kept out of the response. |
+| GET | `/api/health` | `{status}`. 503 when the database probe fails. The error itself stays out of the response. CI waits on this before it runs the API suite. |
 
 ## Tests
 
@@ -109,7 +109,14 @@ The smoke test drives a real browser against the running stack and asserts the
 seeded grid renders through the live API. Setup installs the Playwright
 browsers.
 
-CI runs `pnpm check` on pull requests and pushes to `main`, configured in `.github/workflows/ci.yaml`, so that every change gets lint, typechecking, the unit tests, and a verified build of `pokemon-ui` and `pokemon-user-backend`.
+The API suite in `packages/pokemon-user-backend-e2e` is the middle one. It
+calls the backend over HTTP and mocks nothing, so a request goes through
+everything a browser's request would: the global pipe, the controller,
+MikroORM, and Postgres. This suite covers the rules the API enforces. Two
+more rules live in the database, the slot CHECK and the profile-row lock.
+Neither can fire from an HTTP request, so only the unit specs describe them.
+
+CI lives in `.github/workflows/ci.yaml` and runs on every pull request and every push to `main`. The first job runs `pnpm check`: lint, typecheck, the unit tests, and a build of `pokemon-ui` and `pokemon-user-backend`. The second job starts Postgres, runs the migrations, boots the backend, waits for `/api/health` to answer, then runs the API suite against it. If one of those API rules breaks, the pull request that broke it is where you find out.
 
 ## Lint on commit
 
