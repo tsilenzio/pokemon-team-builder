@@ -54,7 +54,6 @@ jobs:
           timeout: 90000
       - run: pnpm test:api
       - run: pnpm exec playwright install --with-deps
-      # Overkill for one spec, but it's standard at production scale
-      - run: pnpm exec nx run pokemon-ui-e2e:e2e-ci
+      - run: pnpm test:ui
       - name: Stop the backend
         cancel: backend
