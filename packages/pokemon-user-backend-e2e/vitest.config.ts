@@ -8,6 +8,8 @@ export default defineConfig({
     include: ['src/**/*.spec.ts'],
     globals: true,
     root: __dirname,
+    // @nx/vitest:test silences all testing output when omitted
+    reporters: ['default'],
     alias: {
       '@interview/pokemon-api-types': join(
         __dirname,
