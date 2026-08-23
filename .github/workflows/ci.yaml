@@ -29,10 +29,10 @@ jobs:
           POSTGRES_DB: pokemon
         ports: ['5432:5432']
         options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
+          --health-cmd "pg_isready -U admin -d pokemon"
+          --health-interval 2s
           --health-timeout 5s
-          --health-retries 5
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -53,7 +53,19 @@ jobs:
           resource: http://localhost:3000/api/health
           timeout: 90000
       - run: pnpm test:api
-      - run: pnpm exec playwright install --with-deps
+      # Cached so the browser download isn't repeated on every PR run
+      - name: Playwright version
+        id: pw
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: pw-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      - if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps chromium
+      - if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium
       - run: pnpm test:ui
       - name: Stop the backend
         cancel: backend

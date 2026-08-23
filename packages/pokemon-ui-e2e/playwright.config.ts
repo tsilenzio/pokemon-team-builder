@@ -36,7 +36,10 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
 
-    {
+    // Off for a project this size. One smoke test doesn't justify downloading
+    // three browsers every run. A real suite would keep these on, or run
+    // chromium per PR and the full matrix nightly.
+    /* {
       name: 'firefox',
       use: { ...devices['Desktop Firefox'] },
     },
@@ -44,7 +47,7 @@ export default defineConfig({
     {
       name: 'webkit',
       use: { ...devices['Desktop Safari'] },
-    },
+    }, */
 
     // Uncomment for mobile browsers support
     /* {
