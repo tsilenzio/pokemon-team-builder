@@ -1,6 +1,8 @@
 import axios, { AxiosResponse } from 'axios';
 import { PokemonDto } from '@interview/pokemon-api-types';
 
+import { expectExactKeys } from '../support/assertions';
+
 // A new DTO field stops compiling here rather than escaping the assertion
 const POKEMON_KEYS: Record<keyof PokemonDto, true> = {
   id: true,
@@ -24,13 +26,7 @@ describe('GET /api/pokemon', () => {
   });
 
   it('returns exactly the PokemonDto keys, nothing missing or extra', () => {
-    const expected = Object.keys(POKEMON_KEYS).sort();
-
-    expect(listed.length).toBeGreaterThan(0);
-
-    for (const entry of listed) {
-      expect(Object.keys(entry).sort()).toEqual(expected);
-    }
+    expectExactKeys(listed, POKEMON_KEYS);
   });
 
   it('returns all pokemon with expected values', () => {
