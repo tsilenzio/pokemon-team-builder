@@ -5,7 +5,7 @@
     "esModuleInterop": true,
     "experimentalDecorators": true,
     "importHelpers": true,
-    "lib": ["ES2022", "dom", "ESNext"],
+    "lib": ["ES2022", "ESNext"],
     "module": "esnext",
     "moduleResolution": "bundler",
     "skipDefaultLibCheck": true,
