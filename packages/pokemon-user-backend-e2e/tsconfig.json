@@ -7,5 +7,10 @@
     "outDir": "../../dist/out-tsc",
     "module": "commonjs",
     "types": ["vitest/globals", "node"]
-  }
+  },
+  "references": [
+    {
+      "path": "../pokemon-api-types"
+    }
+  ]
 }

@@ -1,0 +1,21 @@
+{
+  "files": [],
+  "include": [],
+  "references": [
+    {
+      "path": "./packages/pokemon-user-backend-e2e"
+    },
+    {
+      "path": "./packages/pokemon-user-backend"
+    },
+    {
+      "path": "./packages/pokemon-api-types"
+    },
+    {
+      "path": "./packages/pokemon-ui-e2e"
+    },
+    {
+      "path": "./packages/pokemon-ui"
+    }
+  ]
+}

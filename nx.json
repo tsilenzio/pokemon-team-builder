@@ -30,6 +30,14 @@
       "analyzeSourceFiles": true
     }
   },
+  "sync": {
+    "globalGenerators": ["@nx/js:typescript-sync"],
+    "generatorOptions": {
+      "@nx/js:typescript-sync": {
+        "runtimeTsConfigFileNames": ["tsconfig.app.json", "tsconfig.spec.json"]
+      }
+    }
+  },
   "generators": {
     "@nx/react": {
       "application": {

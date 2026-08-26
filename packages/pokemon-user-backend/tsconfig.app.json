@@ -9,5 +9,10 @@
     "target": "ES2022"
   },
   "exclude": ["src/**/*.spec.ts", "src/**/*.test.ts"],
-  "include": ["src/**/*.ts"]
+  "include": ["src/**/*.ts"],
+  "references": [
+    {
+      "path": "../pokemon-api-types"
+    }
+  ]
 }
