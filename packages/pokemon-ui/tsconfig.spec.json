@@ -29,6 +29,9 @@
   "references": [
     {
       "path": "../pokemon-api-types"
+    },
+    {
+      "path": "./tsconfig.app.json"
     }
   ]
 }
