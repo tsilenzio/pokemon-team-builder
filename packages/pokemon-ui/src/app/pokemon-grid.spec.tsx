@@ -1,10 +1,11 @@
+import { PokemonDto } from '@interview/pokemon-api-types';
 import { fireEvent, render, screen } from '@testing-library/react';
 
 import { PokemonGrid } from './pokemon-grid';
 
-const pokemon = [
-  { id: 1, name: 'bulbasaur' },
-  { id: 25, name: 'pikachu' },
+const pokemon: PokemonDto[] = [
+  { id: 1, name: 'bulbasaur', types: ['grass', 'poison'] },
+  { id: 25, name: 'pikachu', types: ['electric'] },
 ];
 
 describe('PokemonGrid', () => {

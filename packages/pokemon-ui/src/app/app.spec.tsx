@@ -1,3 +1,4 @@
+import { PokemonDto } from '@interview/pokemon-api-types';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 import * as api from './api';
@@ -12,10 +13,10 @@ vi.mock('./api', async (importOriginal) => ({
   replaceTeam: vi.fn(),
 }));
 
-const pokemon = [
-  { id: 1, name: 'bulbasaur' },
-  { id: 4, name: 'charmander' },
-  { id: 7, name: 'squirtle' },
+const pokemon: PokemonDto[] = [
+  { id: 1, name: 'bulbasaur', types: ['grass', 'poison'] },
+  { id: 4, name: 'charmander', types: ['fire'] },
+  { id: 7, name: 'squirtle', types: ['water'] },
 ];
 
 const red = { id: 'id-red', name: 'Red' };

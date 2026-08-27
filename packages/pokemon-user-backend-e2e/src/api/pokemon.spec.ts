@@ -6,7 +6,8 @@ import { expectExactKeys } from '../support/assertions';
 // A new DTO field stops compiling here rather than escaping the assertion
 const POKEMON_KEYS: Record<keyof PokemonDto, true> = {
   id: true,
-  name: true
+  name: true,
+  types: true,
 };
 
 describe('GET /api/pokemon', () => {

@@ -8,6 +8,10 @@ export class PokemonService {
   constructor(@Inject(EntityManager) private readonly em: EntityManager) {}
 
   findAll(): Promise<Pokemon[]> {
-    return this.em.find(Pokemon, {}, { orderBy: { id: 'asc' } });
+    return this.em.find(
+      Pokemon,
+      {},
+      { orderBy: { id: 'asc' }, populate: ['types.type'] }
+    );
   }
 }
