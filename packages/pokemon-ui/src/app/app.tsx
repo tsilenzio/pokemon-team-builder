@@ -5,6 +5,7 @@ import * as api from './api';
 import { PokemonGrid } from './pokemon-grid';
 import { ProfilePicker } from './profile-picker';
 import { TeamSlots } from './team-slots';
+import { Theme, useTheme } from './use-theme';
 import './app.css';
 
 const errorMessage = (error: unknown) =>
@@ -24,6 +25,8 @@ export function App() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [teamError, setTeamError] = useState<string | null>(null);
+
+  const [theme, chooseTheme] = useTheme();
 
   useEffect(() => {
     let cancelled = false;
@@ -157,7 +160,21 @@ export function App() {
 
   return (
     <main className="app">
-      <h1>Pokemon Team Builder</h1>
+      <header className="app-header">
+        <h1>Pokemon Team Builder</h1>
+        <div className="theme-toggle" role="group" aria-label="Theme">
+          {(['system', 'light', 'dark'] as Theme[]).map((option) => (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={option === theme}
+              onClick={() => chooseTheme(option)}
+            >
+              {option}
+            </button>
+          ))}
+        </div>
+      </header>
       <ProfilePicker
         profiles={profiles}
         selectedId={profileId}
