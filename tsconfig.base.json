@@ -1,12 +1,14 @@
 {
   "compilerOptions": {
+    "composite": true,
     "emitDecoratorMetadata": true,
     "esModuleInterop": true,
     "experimentalDecorators": true,
     "importHelpers": true,
-    "lib": ["ES2022", "dom", "ESNext"],
+    "lib": ["ES2022", "ESNext"],
     "module": "esnext",
     "moduleResolution": "bundler",
+    "resolveJsonModule": true,
     "skipDefaultLibCheck": true,
     "skipLibCheck": true,
     "sourceMap": true,
@@ -14,9 +16,8 @@
     "strictNullChecks": true,
     "target": "ES2022",
     "types": ["node"],
-    "baseUrl": ".",
     "paths": {
-      "@interview/pokemon-api-types": ["packages/pokemon-api-types/src/index.ts"]
+      "@interview/pokemon-api-types": ["./packages/pokemon-api-types/src/index.ts"]
     }
   }
 }

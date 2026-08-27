@@ -1,10 +1,11 @@
+import { MAX_TEAM_SIZE, PokemonDto } from '@interview/pokemon-api-types';
 import { fireEvent, render, screen } from '@testing-library/react';
 
 import { TeamSlots } from './team-slots';
 
-const pokemonById = new Map([
-  [4, { id: 4, name: 'charmander' }],
-  [7, { id: 7, name: 'squirtle' }],
+const pokemonById = new Map<number, PokemonDto>([
+  [4, { id: 4, name: 'charmander', types: ['fire'] }],
+  [7, { id: 7, name: 'squirtle', types: ['water'] }],
 ]);
 
 describe('TeamSlots', () => {
@@ -14,11 +15,13 @@ describe('TeamSlots', () => {
     );
 
     const slots = screen.getAllByRole('listitem');
-    expect(slots).toHaveLength(6);
+    expect(slots).toHaveLength(MAX_TEAM_SIZE);
     expect(slots[0].textContent).toContain('squirtle');
     expect(slots[1].textContent).toContain('charmander');
     expect(slots[2].textContent).toContain('Slot 3 empty');
-    expect(slots[5].textContent).toContain('Slot 6 empty');
+    expect(slots[MAX_TEAM_SIZE - 1].textContent).toContain(
+      `Slot ${MAX_TEAM_SIZE} empty`
+    );
   });
 
   it('renders the same pokemon in two slots when picked twice', () => {

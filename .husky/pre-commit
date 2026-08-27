@@ -1,0 +1,6 @@
+BLOCKED="$(git rev-parse --git-dir)/lint-blocked"
+rm -f "$BLOCKED"
+pnpm exec lint-staged --quiet --verbose || true
+echo
+[ -f "$BLOCKED" ] && { rm -f "$BLOCKED"; exit 1; }
+exit 0

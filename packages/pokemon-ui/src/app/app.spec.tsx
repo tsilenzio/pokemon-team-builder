@@ -1,3 +1,4 @@
+import { MAX_TEAM_SIZE, PokemonDto } from '@interview/pokemon-api-types';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 import * as api from './api';
@@ -12,10 +13,10 @@ vi.mock('./api', async (importOriginal) => ({
   replaceTeam: vi.fn(),
 }));
 
-const pokemon = [
-  { id: 1, name: 'bulbasaur' },
-  { id: 4, name: 'charmander' },
-  { id: 7, name: 'squirtle' },
+const pokemon: PokemonDto[] = [
+  { id: 1, name: 'bulbasaur', types: ['grass', 'poison'] },
+  { id: 4, name: 'charmander', types: ['fire'] },
+  { id: 7, name: 'squirtle', types: ['water'] },
 ];
 
 const red = { id: 'id-red', name: 'Red' };
@@ -45,7 +46,7 @@ describe('App', () => {
     await renderApp();
 
     expect(screen.getByRole('option', { name: 'Red' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: '#7 squirtle' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: new RegExp(`^\\#7 squirtle`) })).toBeTruthy();
   });
 
   it('shows the load failure instead of the builder', async () => {
@@ -60,7 +61,7 @@ describe('App', () => {
     await renderApp();
 
     expect(
-      screen.getByRole('button', { name: '#1 bulbasaur' })
+      screen.getByRole('button', { name: new RegExp(`^\\#1 bulbasaur`) })
     ).toHaveProperty('disabled', true);
     expect(
       screen.getByText('Create or pick a profile to build a team.')
@@ -69,7 +70,7 @@ describe('App', () => {
     await pickProfile('id-red');
 
     expect(
-      screen.getByRole('button', { name: '#1 bulbasaur' })
+      screen.getByRole('button', { name: new RegExp(`^\\#1 bulbasaur`) })
     ).toHaveProperty('disabled', false);
   });
 
@@ -93,7 +94,7 @@ describe('App', () => {
         (screen.getByLabelText('Profile') as HTMLSelectElement).value
       ).toBe('id-misty')
     );
-    expect(screen.getAllByText(/Slot \d empty/)).toHaveLength(6);
+    expect(screen.getAllByText(/Slot \d+ empty/)).toHaveLength(MAX_TEAM_SIZE);
   });
 
   it('surfaces the 409 when the profile name is taken', async () => {
@@ -168,13 +169,13 @@ describe('App', () => {
     });
 
     // red's team is gone from the slots and there is nothing to save yet
-    expect(screen.getAllByText(/Slot \d empty/)).toHaveLength(6);
+    expect(screen.getAllByText(/Slot \d+ empty/)).toHaveLength(MAX_TEAM_SIZE);
     expect(screen.getByRole('button', { name: 'Save team' })).toHaveProperty(
       'disabled',
       true
     );
     expect(
-      screen.getByRole('button', { name: '#1 bulbasaur' })
+      screen.getByRole('button', { name: new RegExp(`^\\#1 bulbasaur`) })
     ).toHaveProperty('disabled', true);
 
     fireEvent.click(screen.getByRole('button', { name: 'Save team' }));
@@ -207,22 +208,24 @@ describe('App', () => {
     ).toBeTruthy();
   });
 
-  it('caps the team at six and re-enables the grid on removal', async () => {
+  it('caps the team at the max size and re-enables the grid on removal', async () => {
     await renderApp();
     await pickProfile('id-red');
 
-    const bulbasaur = screen.getByRole('button', { name: '#1 bulbasaur' });
-    for (let i = 0; i < 6; i++) {
+    const bulbasaur = screen.getByRole('button', { name: new RegExp(`^\\#1 bulbasaur`) });
+    for (let i = 0; i < MAX_TEAM_SIZE; i++) {
       fireEvent.click(bulbasaur);
     }
 
     expect(bulbasaur).toHaveProperty('disabled', true);
     expect(
       screen.getAllByRole('button', { name: /Remove bulbasaur/ })
-    ).toHaveLength(6);
+    ).toHaveLength(MAX_TEAM_SIZE);
 
     fireEvent.click(
-      screen.getByRole('button', { name: 'Remove bulbasaur from slot 6' })
+      screen.getByRole('button', {
+        name: `Remove bulbasaur from slot ${MAX_TEAM_SIZE}`,
+      })
     );
 
     expect(bulbasaur).toHaveProperty('disabled', false);
@@ -232,9 +235,9 @@ describe('App', () => {
     await renderApp();
     await pickProfile('id-red');
 
-    fireEvent.click(screen.getByRole('button', { name: '#4 charmander' }));
-    fireEvent.click(screen.getByRole('button', { name: '#7 squirtle' }));
-    fireEvent.click(screen.getByRole('button', { name: '#4 charmander' }));
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^\\#4 charmander`) }));
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^\\#7 squirtle`) }));
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^\\#4 charmander`) }));
 
     fireEvent.click(
       screen.getByRole('button', { name: 'Remove charmander from slot 1' })
@@ -266,7 +269,7 @@ describe('App', () => {
       expect(api.replaceTeam).toHaveBeenCalledWith('id-red', [])
     );
     expect((await screen.findByRole('status')).textContent).toBe('Team saved.');
-    expect(screen.getAllByText(/Slot \d empty/)).toHaveLength(6);
+    expect(screen.getAllByText(/Slot \d+ empty/)).toHaveLength(MAX_TEAM_SIZE);
   });
 
   it('saves the team in slot order and renders the server response', async () => {
@@ -274,9 +277,9 @@ describe('App', () => {
     await renderApp();
     await pickProfile('id-red');
 
-    fireEvent.click(screen.getByRole('button', { name: '#4 charmander' }));
-    fireEvent.click(screen.getByRole('button', { name: '#4 charmander' }));
-    fireEvent.click(screen.getByRole('button', { name: '#7 squirtle' }));
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^\\#4 charmander`) }));
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^\\#4 charmander`) }));
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^\\#7 squirtle`) }));
     fireEvent.click(screen.getByRole('button', { name: 'Save team' }));
 
     await waitFor(() =>
@@ -301,7 +304,7 @@ describe('App', () => {
     await renderApp();
     await pickProfile('id-red');
 
-    fireEvent.click(screen.getByRole('button', { name: '#1 bulbasaur' }));
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^\\#1 bulbasaur`) }));
     fireEvent.click(screen.getByRole('button', { name: 'Save team' }));
 
     expect((await screen.findByRole('alert')).textContent).toBe(

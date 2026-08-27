@@ -1,0 +1,12 @@
+{
+  "name": "pokemon-user-backend-e2e",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "implicitDependencies": ["pokemon-user-backend"],
+  "sourceRoot": "packages/pokemon-user-backend-e2e/src",
+  "targets": {
+    "e2e": {
+      "executor": "@nx/vitest:test"
+    }
+  }
+}

@@ -1,9 +1,9 @@
 {
-  "extends": "nx/presets/npm.json",
   "$schema": "./node_modules/nx/schemas/nx-schema.json",
   "plugins": [
     {
       "plugin": "@nx/vite/plugin",
+      "exclude": ["packages/pokemon-user-backend-e2e/**"],
       "options": {
         "buildTargetName": "build",
         "testTargetName": "test",
@@ -25,6 +25,19 @@
       }
     }
   ],
+  "pluginsConfig": {
+    "@nx/js": {
+      "analyzeSourceFiles": true
+    }
+  },
+  "sync": {
+    "globalGenerators": ["@nx/js:typescript-sync"],
+    "generatorOptions": {
+      "@nx/js:typescript-sync": {
+        "runtimeTsConfigFileNames": ["tsconfig.app.json", "tsconfig.spec.json"]
+      }
+    }
+  },
   "generators": {
     "@nx/react": {
       "application": {

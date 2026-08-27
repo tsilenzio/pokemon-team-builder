@@ -6,6 +6,7 @@
     "allowSyntheticDefaultImports": true,
     "strict": true,
     "jsxImportSource": "@emotion/react",
+    "lib": ["ES2022", "dom", "ESNext"],
     "types": ["vite/client", "vitest"]
   },
   "files": [],

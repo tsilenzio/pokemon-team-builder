@@ -1,12 +1,18 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "outDir": "dist",
+    "outDir": "../../dist/out-tsc",
+    "rootDir": "../..",
     "types": ["node"],
     "module": "nodenext",
     "moduleResolution": "nodenext",
     "target": "ES2022"
   },
   "exclude": ["src/**/*.spec.ts", "src/**/*.test.ts"],
-  "include": ["src/**/*.ts"]
+  "include": ["src/**/*.ts", "mikro-orm.config.ts"],
+  "references": [
+    {
+      "path": "../pokemon-api-types"
+    }
+  ]
 }

@@ -1,10 +1,19 @@
-import { MAX_TEAM_SIZE, PokemonDto, ProfileDto } from '@interview/pokemon-api-types';
+import {
+  Direction,
+  MAX_TEAM_SIZE,
+  PokemonDto,
+  ProfileDto,
+} from '@interview/pokemon-api-types';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import * as api from './api';
+import { MatchupDock } from './matchup/matchup-dock';
+import { MatchupMatrix } from './matchup/matchup-matrix';
+import { SlotBadge, SlotBadgeLegend } from './matchup/slot-badge';
 import { PokemonGrid } from './pokemon-grid';
 import { ProfilePicker } from './profile-picker';
 import { TeamSlots } from './team-slots';
+import { Theme, useTheme } from './use-theme';
 import './app.css';
 
 const errorMessage = (error: unknown) =>
@@ -24,6 +33,12 @@ export function App() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [teamError, setTeamError] = useState<string | null>(null);
+
+  const [direction, setDirection] = useState<Direction>('incoming');
+  const [hovered, setHovered] = useState<PokemonDto | null>(null);
+  const [theme, chooseTheme] = useTheme();
+  // shared so a team card and its matrix row highlight together, either way round
+  const [linkedSlot, setLinkedSlot] = useState<number | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -105,6 +120,16 @@ export function App() {
     }
   };
 
+  // filled slots only, in slot order. A team id the pokemon list does not carry
+  // is dropped rather than rendered as a hole in the matrix.
+  const teamMembers = useMemo(
+    () =>
+      team
+        .map((id) => pokemonById.get(id))
+        .filter((entry): entry is PokemonDto => Boolean(entry)),
+    [team, pokemonById]
+  );
+
   const teamFull = team.length >= MAX_TEAM_SIZE;
 
   const handlePick = (id: number) => {
@@ -157,7 +182,21 @@ export function App() {
 
   return (
     <main className="app">
-      <h1>Pokemon Team Builder</h1>
+      <header className="app-header">
+        <h1>Pokemon Team Builder</h1>
+        <div className="theme-toggle" role="group" aria-label="Theme">
+          {(['system', 'light', 'dark'] as Theme[]).map((option) => (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={option === theme}
+              onClick={() => chooseTheme(option)}
+            >
+              {option}
+            </button>
+          ))}
+        </div>
+      </header>
       <ProfilePicker
         profiles={profiles}
         selectedId={profileId}
@@ -173,7 +212,13 @@ export function App() {
               team={team}
               pokemonById={pokemonById}
               onRemove={handleRemove}
+              renderSlot={(member) => (
+                <SlotBadge member={member} direction={direction} />
+              )}
+              linkedSlot={linkedSlot}
+              onLinkSlot={setLinkedSlot}
             />
+            {team.length > 0 && <SlotBadgeLegend direction={direction} />}
             <button
               type="button"
               onClick={handleSubmit}
@@ -188,14 +233,25 @@ export function App() {
           <p>Create or pick a profile to build a team.</p>
         )}
       </section>
-      <section>
+      {profileId && (
+        <MatchupMatrix
+          team={teamMembers}
+          direction={direction}
+          onSelectDirection={setDirection}
+          linkedSlot={linkedSlot}
+          onLinkSlot={setLinkedSlot}
+        />
+      )}
+      <section className={profileId ? 'grid-armed' : undefined}>
         <h2>Pokemon</h2>
         <PokemonGrid
           pokemon={pokemon}
           disabled={!profileId || teamFull || teamLoading}
           onPick={handlePick}
+          onHover={profileId ? setHovered : undefined}
         />
       </section>
+      {profileId && <MatchupDock team={teamMembers} candidate={hovered} />}
     </main>
   );
 }

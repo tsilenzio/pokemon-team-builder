@@ -3,10 +3,31 @@
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
-    "pokemon-ui:serve": "nx run pokemon-ui:serve",
-    "pokemon-user-backend:serve": "nx run pokemon-user-backend:serve",
-    "start": "concurrently --kill-others \"pnpm pokemon-ui:serve\" \"pnpm pokemon-user-backend:serve\"",
-    "media": "playwright test -c packages/pokemon-ui-e2e/playwright.media.config.ts"
+    "prepare": "husky || exit 0",
+    "pokemon-ui:serve": "pnpm dev:ui",
+    "pokemon-user-backend:serve": "pnpm dev:api",
+    "dev:ui": "nx run pokemon-ui:serve",
+    "dev:api": "nx run pokemon-user-backend:serve",
+    "dev": "concurrently --kill-others -n ui,api \"pnpm dev:ui\" \"pnpm dev:api\"",
+    "start": "pnpm build:api && node packages/pokemon-user-backend/dist/main.js",
+    "media": "playwright test -c packages/pokemon-ui-e2e/playwright.media.config.ts",
+    "capture:types": "node tools/capture-type-data.mjs",
+    "verify:types": "node tools/verify-type-data.mjs",
+    "seed:types": "SWC_NODE_PROJECT=packages/pokemon-user-backend/tsconfig.orm-cli.json node -r @swc-node/register packages/pokemon-user-backend/src/seed/run-type-seed.ts",
+    "sync": "nx sync",
+    "sync:check": "nx sync:check",
+    "lint": "nx run-many -t lint",
+    "lint:fix": "nx run-many -t lint --args=\"--fix\"",
+    "typecheck": "tsc --build --emitDeclarationOnly",
+    "test": "concurrently --group -n unit,api \"pnpm test:unit\" \"pnpm test:api\"",
+    "test:unit": "nx run-many -t test",
+    "test:api": "nx run pokemon-user-backend-e2e:e2e",
+    "test:ui": "nx run pokemon-ui-e2e:e2e",
+    "build": "nx run-many -t build",
+    "build:api": "nx run pokemon-user-backend:build",
+    "build:ui": "nx run pokemon-ui:build",
+    "check": "concurrently --group -n sync,lint,types,data,unit,build \"pnpm sync:check\" \"pnpm lint\" \"pnpm typecheck\" \"pnpm verify:types\" \"pnpm test:unit\" \"pnpm build\"",
+    "check:all": "concurrently --group -n sync,lint,types,data,test,ui,build \"pnpm sync:check\" \"pnpm lint\" \"pnpm typecheck\" \"pnpm verify:types\" \"pnpm test\" \"pnpm test:ui\" \"pnpm build\""
   },
   "private": true,
   "dependencies": {
@@ -21,6 +42,7 @@
     "@nestjs/common": "^11.1.19",
     "@nestjs/core": "^11.1.19",
     "@nestjs/platform-express": "^11.1.19",
+    "@nestjs/terminus": "^11.1.1",
     "axios": "^1.16.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
@@ -32,6 +54,9 @@
     "tslib": "^2.8.1"
   },
   "packageManager": "pnpm@10.33.2",
+  "engines": {
+    "node": ">=24 <25"
+  },
   "devDependencies": {
     "@emotion/babel-plugin": "^11.13.5",
     "@eslint-react/eslint-plugin": "^1.50.0",
@@ -48,13 +73,14 @@
     "@nx/playwright": "^22.7.1",
     "@nx/react": "^22.7.1",
     "@nx/vite": "^22.7.1",
+    "@nx/vitest": "^22.7.1",
     "@nx/web": "^22.7.1",
     "@playwright/test": "^1.59.1",
     "@swc-node/register": "^1.11.1",
     "@swc/core": "^1.15.33",
     "@swc/helpers": "^0.5.21",
     "@testing-library/react": "^16.3.2",
-    "@types/node": "^25.6.0",
+    "@types/node": "^24.13.3",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@typescript-eslint/eslint-plugin": "^8.59.2",
@@ -69,7 +95,9 @@
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-playwright": "^2.10.2",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "husky": "^9.1.7",
     "jsdom": "^29.1.1",
+    "lint-staged": "^17.3.0",
     "nx": "^22.7.1",
     "prettier": "^3.8.3",
     "tsx": "^4.21.0",
@@ -97,5 +125,11 @@
       "nx",
       "unrs-resolver"
     ]
+  },
+  "mikro-orm": {
+    "tsConfigPath": "tsconfig.orm-cli.json"
+  },
+  "nx": {
+    "includedScripts": []
   }
 }

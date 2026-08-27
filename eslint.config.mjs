@@ -19,7 +19,6 @@ export default [
       '**/coverage/**',
       '**/vite.config.*',
       '**/vitest.config.*',
-      'packages/pokemon-ui-e2e/**',
     ],
   },
   {
@@ -28,7 +27,7 @@ export default [
     },
   },
   {
-    files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],
+    files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx', '**/*.mjs'],
     rules: {
       '@nx/enforce-module-boundaries': [
         'error',
@@ -56,7 +55,7 @@ export default [
     .config({ extends: ['plugin:@nx/javascript'] })
     .map((config) => ({
       ...config,
-      files: ['**/*.js', '**/*.jsx'],
+      files: ['**/*.js', '**/*.jsx', '**/*.mjs'],
       rules: { ...config.rules },
     })),
   {
