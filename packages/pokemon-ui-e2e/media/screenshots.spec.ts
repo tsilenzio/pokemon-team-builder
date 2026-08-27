@@ -58,7 +58,14 @@ test('generate README screenshots', async ({ page }) => {
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: shot('grid-partial-team.png') });
 
-  // 3. the same pokemon holding two slots
+  // 3. the matchup views. Taller than the shared viewport, since the matrix and
+  // the docked bar have to be in one frame to make sense
+  await page.setViewportSize({ width: 1280, height: 1040 });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({ path: shot('type-matchups.png') });
+  await page.setViewportSize({ width: 1280, height: 800 });
+
+  // 4. the same pokemon holding two slots
   await page.getByRole('button', { name: '#4 charmander' }).click();
   await expect(
     page.getByRole('button', { name: 'Remove charmander from slot 4' })
