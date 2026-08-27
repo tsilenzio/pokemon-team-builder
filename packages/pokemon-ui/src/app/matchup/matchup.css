@@ -1,0 +1,407 @@
+/* Additive to app.css, which is untouched. Borders and radii are lifted from it
+   so the table reads as part of the app rather than a widget bolted on. */
+
+.matchup-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: baseline;
+  margin-bottom: 0.75rem;
+}
+
+.matchup-direction {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.matchup-direction button {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.3rem 0.75rem;
+  cursor: pointer;
+  border: none;
+  border-left: 1px solid var(--line);
+  background: none;
+  color: var(--muted);
+}
+
+.matchup-direction button:first-child {
+  border-left: none;
+}
+
+.matchup-direction button[aria-pressed='true'] {
+  background: var(--line);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.matchup-note {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin: 0;
+  flex: 1 1 18rem;
+}
+
+.matchup-note strong {
+  color: var(--tier-poor);
+}
+
+.matchup-empty {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.matchup-scroll {
+  overflow-x: auto;
+}
+
+.matchup-matrix {
+  border-collapse: collapse;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  /* fixed keeps every column at the declared width, so a wide cell like the
+     fraction glyphs cannot stretch its own column past the others */
+  table-layout: fixed;
+}
+
+.matchup-matrix th,
+.matchup-matrix td {
+  border: 1px solid var(--line);
+}
+
+.matchup-matrix thead th {
+  font-weight: 500;
+  font-size: 0.62rem;
+  color: var(--muted);
+  padding: 0.25rem 0.1rem;
+  border-bottom-color: var(--line);
+}
+
+.matchup-matrix tbody th {
+  width: 7rem;
+  text-align: left;
+  font-weight: 500;
+  padding: 0.25rem 0.5rem 0.25rem 0.3rem;
+  white-space: nowrap;
+  text-transform: capitalize;
+  border-right-color: var(--line);
+  position: sticky;
+  left: 0;
+  background: var(--ground);
+}
+
+.matchup-matrix td {
+  text-align: center;
+  width: 2.4rem;
+  height: 2rem;
+  padding: 0;
+  font-size: 0.85rem;
+}
+
+/* The precomposed fraction glyphs render smaller than a digit at the same size,
+   so they get their own bump rather than inflating the whole table. */
+.matchup-matrix .frac {
+  font-size: 1.2em;
+  line-height: 1;
+}
+
+.matchup-matrix .slot-empty th,
+.matchup-matrix .slot-empty td {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* Severity, best to worst for the reader. One hue each, mixed toward the
+   ground, so the same declarations hold on either theme. Deliberately not keyed
+   to the raw multiplier: 0 is the best cell taking damage and the worst dealing
+   it. */
+:root {
+  /* Bright enough that an 18% tint still reads as its own hue. Darker values
+     wash out to near-grey over white, which made the reds look muddy. */
+  --tier-ideal: light-dark(#0d9488, #4fd1c5);
+  --tier-strong: light-dark(#15803d, #4ade80);
+  --tier-mild: light-dark(#5aa06a, #9fd0ac);
+  --tier-poor: light-dark(#e5811a, #f0a952);
+  --tier-critical: light-dark(#e5484d, #f2888c);
+  /* darkens the row on light, lifts it on dark, and stays out of the hue */
+  --link-wash: light-dark(rgba(0, 0, 0, 0.055), rgba(255, 255, 255, 0.075));
+}
+
+.tier-ideal,
+.tier-strong,
+.tier-mild,
+.tier-poor,
+.tier-critical {
+  /* Depth carries the severity alongside the hue, so half and quarter do not
+     have to be told apart by two near-identical greens. The linked row adds to
+     each cell's own depth rather than replacing it, which keeps the spacing. */
+  background-color: color-mix(
+    in srgb,
+    var(--tier) calc(var(--tier-depth) + var(--tier-boost, 0%)),
+    transparent
+  );
+  /* mixing toward ink darkens on light and lightens on dark, so one rule holds */
+  color: color-mix(in srgb, var(--tier) 72%, var(--ink));
+}
+
+.tier-ideal { --tier: var(--tier-ideal); --tier-depth: 34%; }
+.tier-strong { --tier: var(--tier-strong); --tier-depth: 36%; }
+.tier-mild { --tier: var(--tier-mild); --tier-depth: 12%; }
+.tier-neutral { background: none; color: var(--muted); }
+.tier-poor { --tier: var(--tier-poor); --tier-depth: 18%; }
+.tier-critical { --tier: var(--tier-critical); --tier-depth: 36%; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Per-slot badge. The card grows to hold three numbers plus a caption, which is
+   the honest cost of answering inside the slot rather than in the table. */
+.slot-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+
+.slot-badge-counts {
+  display: flex;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.slot-badge-counts b {
+  font-size: 0.68rem;
+  font-weight: 500;
+  padding: 0 4px;
+  border-radius: 2px;
+}
+
+.slot-badge-notable {
+  font-size: 0.6rem;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+
+.slot-badge-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  font-size: 0.7rem;
+  /* the bottom matches the slot list's own margin, so the save button keeps the
+     same separation whether or not a view puts a legend here */
+  margin: 0.4rem 0 1rem;
+}
+
+.slot-badge-legend span {
+  padding: 0 4px;
+  border-radius: 2px;
+}
+
+.slot-badge-legend-tail {
+  color: var(--muted);
+  background: none;
+}
+
+.team-slot {
+  min-height: 9.5rem;
+}
+
+/* Docked bar. It reserves its own height on the page rather than overlaying,
+   so the last row of the picker and the footer stay reachable. */
+body.dock-armed {
+  /* holds the tallest the bar gets, which is a header plus four lines, so the
+     reserved space does not change as the pointer moves between candidates */
+  padding-bottom: 9.5rem;
+}
+
+.dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  min-height: 8rem;
+  padding: 0.7rem 1rem;
+  background: var(--ground);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -6px 18px -14px rgba(0, 0, 0, 0.5);
+}
+
+.dock-inner {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.dock-idle {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.dock-head {
+  margin: 0 0 0.35rem;
+  font-size: 0.88rem;
+  text-transform: capitalize;
+}
+
+.dock-head em {
+  font-style: normal;
+  font-size: 0.7rem;
+  color: var(--muted);
+  text-transform: none;
+  margin-left: 0.4rem;
+}
+
+.dock-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0.4rem 1.75rem;
+}
+
+.dock-col h4 {
+  margin: 0 0 0.2rem;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.dock-col ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.15rem;
+}
+
+.dock-col li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  font-size: 0.82rem;
+}
+
+.dock-quiet {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.dock-tag {
+  font-size: 0.68rem;
+  padding: 1px 5px;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+
+/* Redundant coverage is neither good nor bad, so it reads quieter than the
+   graded tags. It still gets a fill: tier-neutral is background-free because a
+   1x matrix cell should recede, which is the wrong treatment for a chip. */
+.dock-tag-muted {
+  background: var(--fill);
+  color: var(--muted);
+}
+
+/* the card being pointed at, so the bar and the grid agree on the subject */
+.grid-armed .pokemon-grid li:hover,
+.grid-armed .pokemon-grid li:focus-within {
+  border-color: var(--muted);
+}
+
+/* The chip stays quiet and the count carries the judgement instead. */
+/* Every count is a chip, so depth reads as one control whose colour changes
+   rather than as text that sometimes becomes a chip. Bare orange on white is
+   one of the weakest contrasts available, and the tint plus an ink-mixed
+   label fixes it without moving the hue. */
+.dock-mult,
+.dock-mult-warn,
+.dock-mult-bad {
+  font-size: 0.62rem;
+  font-weight: 600;
+  margin-left: 3px;
+  padding: 0 4px;
+  border-radius: 2px;
+  background-color: color-mix(in srgb, var(--m) 22%, transparent);
+  color: color-mix(in srgb, var(--m) 72%, var(--ink));
+}
+
+/* depth two is a backup for coverage that rested on one member, so it stays
+   neutral rather than warning */
+.dock-mult { --m: var(--muted); }
+.dock-mult-warn { --m: var(--tier-poor); }
+.dock-mult-bad { --m: var(--tier-critical); }
+
+/* Type chips on the picker and team cards. Tinted backgrounds rather than the
+   saturated series colours, so a grid of 150 does not turn into confetti. */
+.type-chips {
+  display: inline-flex;
+  gap: 2px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.type-chip {
+  font-size: 0.6rem;
+  letter-spacing: 0.04em;
+  padding: 0 3px;
+  border-radius: 2px;
+  line-height: 1.5;
+  text-transform: none;
+  /* --tc is the type's hue, set inline. Mixing toward transparent rather than
+     toward a fixed white keeps the chip correct on any ground. */
+  background: color-mix(in srgb, var(--tc, var(--muted)) 20%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tc, var(--muted)) 42%, transparent);
+  color: var(--ink);
+}
+
+
+/* Header chips reuse the pill recipe, so a column reads as the same thing as a
+   type tag on a card. Sized down to sit inside a fixed 2.4rem column. */
+.matchup-matrix thead th .type-chip {
+  display: inline-block;
+  font-size: 0.55rem;
+  padding: 1px 3px;
+}
+
+/* Pointing at a team card lights its matrix row, and pointing at a row lights
+   the card. One piece of state drives both, so they cannot disagree.
+
+   The row deepens each cell's own hue and lays a wash over the top as a
+   background-image, which paints above background-color. A coloured cell keeps
+   its colour and a neutral cell gets only the wash. Setting background-color
+   here instead would flatten the whole row to one grey. */
+.matchup-matrix tbody tr.is-linked td,
+.matchup-matrix tbody tr.is-linked th {
+  --tier-boost: 12%;
+  background-image: linear-gradient(var(--link-wash), var(--link-wash));
+}
+
+.matchup-matrix tbody tr.is-linked th {
+  box-shadow: inset 2px 0 0 var(--ink);
+}
+
+.team-slot.is-linked {
+  border-color: var(--ink);
+}
+
+/* The step a value moves through, so a deeper resistance reads as a change
+   rather than as another count. Quieter than a graded chip, because it is
+   always an improvement and never needs to warn. */
+.dock-step {
+  font-size: 0.62rem;
+  font-weight: 600;
+  margin-left: 3px;
+  padding: 0 4px;
+  border-radius: 2px;
+  white-space: nowrap;
+  background-color: color-mix(in srgb, var(--tier-mild) 22%, transparent);
+  color: color-mix(in srgb, var(--tier-mild) 72%, var(--ink));
+}
